@@ -36,3 +36,7 @@ meta:
     team: client-platform # required
     organization: frameworks # required
     taxonomy_component: sn-analytics # required
+resources:
+  sn-analytics-data:
+    type: bucket
+    infrastructure_security_exception: approved

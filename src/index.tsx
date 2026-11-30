@@ -10,6 +10,7 @@ import { helloRoutes } from "@/api/hello";
 import { homepageRoutes } from "@/api/homepage";
 import { seedJsonUrl } from "@/lib/dataPath";
 import { openAppDatabase, sqlitePathFromEnv } from "@/lib/db";
+import { bucketConfigFromEnv, restoreIfMissing, s3Store, startDbSync } from "@/lib/dbSync";
 import { resumeHomepageRefresh } from "@/lib/homepageJob";
 import { listenPort, SERVE_IDLE_TIMEOUT_SECONDS } from "@/lib/port";
 import { distHandler, useDist } from "@/lib/staticDist";
@@ -17,7 +18,27 @@ import { distHandler, useDist } from "@/lib/staticDist";
 // Production serves the prebuilt, base-path-aware bundle from dist/; dev bundles index.html on the fly.
 const index = useDist() ? distHandler() : (await import("./index.html")).default;
 
-const db = openAppDatabase(sqlitePathFromEnv());
+const sqlitePath = sqlitePathFromEnv();
+const bucketConfig = bucketConfigFromEnv();
+const store = bucketConfig ? s3Store(bucketConfig) : null;
+if (store && bucketConfig) {
+  try {
+    if (await restoreIfMissing(sqlitePath, store, bucketConfig.key)) {
+      console.log(`Restored ${sqlitePath} from bucket ${bucketConfig.bucket}`);
+    }
+  } catch (err) {
+    console.error("[dbSync] restore failed, starting with an empty database:", err);
+  }
+}
+
+const db = openAppDatabase(sqlitePath);
+const dbSync =
+  store && bucketConfig ? startDbSync({ db, sqlitePath, store, key: bucketConfig.key }) : null;
+if (dbSync) {
+  process.on("SIGTERM", () => {
+    void dbSync.syncNow().finally(() => process.exit(0));
+  });
+}
 resumeHomepageRefresh({ db });
 
 const server = serve({
