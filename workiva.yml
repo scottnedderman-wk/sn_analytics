@@ -37,6 +37,6 @@ meta:
     organization: frameworks # required
     taxonomy_component: sn-analytics # required
 resources:
-  sn-analytics-data:
+  snanalyticsdata:
     type: bucket
     infrastructure_security_exception: approved
