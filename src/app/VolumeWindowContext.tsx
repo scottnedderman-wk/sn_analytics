@@ -3,6 +3,7 @@ import type { HomepageJob } from "@/lib/homepageJob";
 import type { DashboardData } from "@/lib/model";
 import { canApplyWindow, DEFAULT_VOLUME_WINDOW, type DayWindow } from "@/lib/volumeWindow";
 import { withBase } from "@/lib/basePath";
+import { readStoredWindow, writeStoredWindow } from "@/lib/windowStorage";
 
 export const DIFF_TOLERANCES = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] as const;
 export const DEFAULT_DIFF_TOLERANCE = 5;
@@ -57,8 +58,24 @@ export function VolumeWindowProvider({
   const loadedToken = useRef<string | null>(null);
   const restored = useRef(false);
   const busy = job?.status === "running";
+  // Whether the startup window (this browser's last one, if any) has been requested.
+  const [ready, setReady] = useState(false);
+
+  // This browser's last applied window wins over the shared job's window.
+  useEffect(() => {
+    const stored = readStoredWindow();
+    if (!stored) {
+      setReady(true);
+      return;
+    }
+    restored.current = true;
+    setDraft(stored);
+    void loadWindow(stored).finally(() => setReady(true));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   useEffect(() => {
+    if (!ready) return;
     let cancelled = false;
     let timer: ReturnType<typeof setTimeout> | undefined;
 
@@ -111,11 +128,12 @@ export function VolumeWindowProvider({
       cancelled = true;
       if (timer) clearTimeout(timer);
     };
-  }, [onData, watch]);
+  }, [onData, watch, ready]);
 
   async function loadWindow(window: DayWindow) {
     if (busy) return;
     setError(null);
+    writeStoredWindow(window);
     try {
       const res = await fetch(withBase("/api/homepage/refresh"), {
         method: "POST",
