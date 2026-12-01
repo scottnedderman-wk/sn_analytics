@@ -307,9 +307,9 @@ test("refreshHomepageData volume SQL is bounded to mapped names and identities",
     expect(ampDaily).toContain("'About Workiva'");
     expect(ampDaily).toContain("'Shell Generic Analytic'");
     expect(ampDaily).toContain("event_date IN ('2026-08-17','2026-08-18')");
-    expect(aiDaily).toContain("dimensions:event::VARCHAR IN ('aboutWorkiva')");
-    expect(aiDaily).toContain("NOT IN ('aboutWorkiva')");
+    expect(aiDaily).toContain("(category, action) IN (('shell','generic-analytic'))");
     expect(aiDaily).toContain("IN ('2026-08-17','2026-08-18')");
+    expect(statements.length).toBe(2);
   } finally {
     db.close();
     rmSync(dir, { recursive: true, force: true });
@@ -387,7 +387,7 @@ test("refreshHomepageData attaches a 30-day daily series at the matching date in
   }
 });
 
-test("refreshHomepageData reports batch progress and fetches one chunk at a time", async () => {
+test("refreshHomepageData reports progress and fetches one day batch at a time", async () => {
   const { dir, db } = tmpDb();
   try {
     const data: DashboardData = {
@@ -426,7 +426,7 @@ test("refreshHomepageData reports batch progress and fetches one chunk at a time
       db,
       window: { start: "2026-08-17", end: "2026-08-18" },
       readData: () => data,
-      chunkSize: 1,
+      daysPerStatement: 1,
       credsFromEnv: () => ({ pat: "tok" }),
       fetchImpl: async () => {
         calls += 1;
@@ -436,8 +436,8 @@ test("refreshHomepageData reports batch progress and fetches one chunk at a time
       now: () => new Date("2026-08-20T16:00:00Z"),
     });
     expect(calls).toBe(2);
-    expect(seen).toContain("0/2 Amplitude · events 1–1 of 2 · 2 days");
-    expect(seen).toContain("2/2 Amplitude · events 2–2 of 2 · 2 days");
+    expect(seen).toContain("0/2 Amplitude · 2026-08-17");
+    expect(seen).toContain("2/2 Amplitude · 2026-08-18");
   } finally {
     db.close();
     rmSync(dir, { recursive: true, force: true });

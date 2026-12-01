@@ -174,6 +174,16 @@ GROUP BY 1, 2`);
   return parts.join("\nUNION ALL\n");
 }
 
+/** Event-level App Intel counts for the given days, for every identity at once; matched to events in code. */
+export function aiHomepageCellsSql(identities: HomepageAiIdentity[], days: string[]): string {
+  const unique = uniqueIdentities(identities);
+  const dateExpr = `TO_CHAR(TRY_TO_TIMESTAMP(dimensions:timestamp::VARCHAR)::DATE, 'YYYY-MM-DD') AS d`;
+  return `SELECT category, action, dimensions:event::VARCHAR AS ev, ${dateExpr}, COUNT(*) AS event_count
+${aiFromWhere({ start: days[0] ?? "", end: days[days.length - 1] ?? "" }, days)}
+  AND ${pairIn(unique)}
+GROUP BY 1, 2, 3, 4`;
+}
+
 export function ampHomepageDailySql(
   window: { start: string; end: string },
   names: string[],
@@ -234,8 +244,14 @@ GROUP BY 1, 2, 4`);
 ORDER BY 4`;
 }
 
-/** Mapped names or identities per Snowflake statement. Smaller batches report progress and return sooner. */
-export const HOMEPAGE_REFRESH_CHUNK = 100;
+/** Days per Snowflake statement. Each statement covers every mapped event, so a one-day refresh is 2 statements. */
+export const REFRESH_DAYS_PER_STATEMENT = 7;
+
+function dayRangeLabel(days: string[]): string {
+  const first = days[0] ?? "";
+  const last = days[days.length - 1] ?? first;
+  return first === last ? first : `${first} → ${last}`;
+}
 
 export type RefreshProgress = {
   completed: number;
@@ -251,7 +267,7 @@ export type HomepageRefreshDeps = {
   fetchImpl?: FetchImpl;
   sleep?: (ms: number) => Promise<void>;
   now?: () => Date;
-  chunkSize?: number;
+  daysPerStatement?: number;
   onProgress?: (progress: RefreshProgress) => void;
 };
 
@@ -355,62 +371,51 @@ export async function refreshHomepageData(deps: HomepageRefreshDeps): Promise<Da
     const allEvents = data.repos.flatMap((repo) => repo.events);
     const allNames = [...new Set(allEvents.map((event) => event.name))];
     const allIdentities = uniqueIdentities(identitiesFromEvents(allEvents));
-    const chunkSize = deps.chunkSize ?? HOMEPAGE_REFRESH_CHUNK;
     let creds: SnowflakeCreds | null = null;
     const snowflakeCreds = () => {
       creds ??= (deps.credsFromEnv ?? credsFromEnv)();
       return creds;
     };
     const steps: Array<{ message: string; run: () => Promise<void> }> = [];
+    // One statement per source per batch of days. Snowflake cost is the table scan, not the IN-list, so
+    // splitting by name/identity multiplied the scans; splitting by day keeps progress without that.
     if (missingAmp.length) {
-      const batches = chunkItems(allNames, chunkSize);
-      if (batches.length === 0) {
+      const batches = chunkItems(missingAmp, deps.daysPerStatement ?? REFRESH_DAYS_PER_STATEMENT);
+      batches.forEach((days, index) => {
         steps.push({
-          message: "Amplitude · no mapped events",
-          run: async () => markVolumeDaysFetched(deps.db, "amp", missingAmp, refreshedAt),
-        });
-      } else {
-        batches.forEach((names, index) => {
-          const message = `Amplitude · events ${rangeLabel(index * chunkSize, names.length, allNames.length)} · ${missingAmp.length} day${missingAmp.length === 1 ? "" : "s"}`;
-          steps.push({
-            message,
-            run: async () => {
+          message: `Amplitude · ${dayRangeLabel(days)}`,
+          run: async () => {
+            if (allNames.length) {
               const rows = await executeStatement(
-                ampHomepageDailySql(deps.window, names, missingAmp),
+                ampHomepageDailySql(deps.window, allNames, days),
                 snowflakeCreds(),
                 executeDeps(deps),
               );
               putVolumeDaily(deps.db, ampRowsToDaily(data, rows, refreshedAt));
-              if (index === batches.length - 1) markVolumeDaysFetched(deps.db, "amp", missingAmp, refreshedAt);
-            },
-          });
+            }
+            markVolumeDaysFetched(deps.db, "amp", days, refreshedAt);
+          },
         });
-      }
+      });
     }
     if (missingAi.length) {
-      const batches = chunkItems(allIdentities, chunkSize);
-      if (batches.length === 0) {
+      const batches = chunkItems(missingAi, deps.daysPerStatement ?? REFRESH_DAYS_PER_STATEMENT);
+      batches.forEach((days) => {
         steps.push({
-          message: "App Intel · no mapped identities",
-          run: async () => markVolumeDaysFetched(deps.db, "ai", missingAi, refreshedAt),
-        });
-      } else {
-        batches.forEach((identities, index) => {
-          const message = `App Intel · identities ${rangeLabel(index * chunkSize, identities.length, allIdentities.length)} · ${missingAi.length} day${missingAi.length === 1 ? "" : "s"}`;
-          steps.push({
-            message,
-            run: async () => {
+          message: `App Intel · ${dayRangeLabel(days)}`,
+          run: async () => {
+            if (allIdentities.length) {
               const rows = await executeStatement(
-                aiHomepageDailySql(deps.window, identities, missingAi),
+                aiHomepageCellsSql(allIdentities, days),
                 snowflakeCreds(),
                 executeDeps(deps, true),
               );
-              putVolumeDaily(deps.db, aiRowsToDaily(data, rows, missingAi, refreshedAt));
-              if (index === batches.length - 1) markVolumeDaysFetched(deps.db, "ai", missingAi, refreshedAt);
-            },
-          });
+              putVolumeDaily(deps.db, aiRowsToDaily(data, rows, days, refreshedAt));
+            }
+            markVolumeDaysFetched(deps.db, "ai", days, refreshedAt);
+          },
         });
-      }
+      });
     }
     for (let index = 0; index < steps.length; index++) {
       const step = steps[index]!;
