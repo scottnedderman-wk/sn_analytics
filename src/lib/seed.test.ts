@@ -87,14 +87,17 @@ test("hydrateSeed carries pillar, team, stakeholders and url when present", () =
   expect(bare.pillar).toBeUndefined();
 });
 
-test("every seed repo has one primary-or-none, one product placeholder, and unapproved stakeholders", async () => {
+test("every seed repo has at least one product stakeholder with a name and email, and nobody pre-approved", async () => {
   const seed = (await Bun.file(seedJsonUrl).json()) as SeedData;
   for (const r of seed.repos) {
     const list = r.stakeholders ?? [];
     expect(list.filter((s) => s.role === "primary").length).toBeLessThanOrEqual(1);
     const product = list.filter((s) => s.role === "product");
-    expect(product).toHaveLength(1);
-    expect(product[0]).toMatchObject({ name: null, email: null });
+    expect(product.length).toBeGreaterThanOrEqual(1);
+    for (const p of product) {
+      expect(p.name).toBeTruthy();
+      expect(p.email).toContain("@");
+    }
     for (const s of list) {
       expect(s.approved).toBe(false);
       if (s.role === "primary") expect(s.email).toContain("@");

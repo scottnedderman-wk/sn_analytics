@@ -13,25 +13,25 @@
         },
         {
           "name": "Rachael Reimanis",
-          "email": null,
+          "email": "rachael.reimanis@workiva.com",
           "role": "developer",
           "approved": false
         },
         {
           "name": "Dominic Frost",
-          "email": null,
+          "email": "dominic.frost@workiva.com",
           "role": "developer",
           "approved": false
         },
         {
           "name": "Smai Fullerton",
-          "email": null,
+          "email": "smai.fullerton@workiva.com",
           "role": "developer",
           "approved": false
         },
         {
-          "name": null,
-          "email": null,
+          "name": "Rob Becker",
+          "email": "rob.becker@workiva.com",
           "role": "product",
           "approved": false
         }
@@ -298,25 +298,25 @@
         },
         {
           "name": "Tod Bachman",
-          "email": null,
+          "email": "tod.bachman@workiva.com",
           "role": "developer",
           "approved": false
         },
         {
-          "name": "sorenthompson-wk",
-          "email": null,
+          "name": "Soren Thompson",
+          "email": "soren.thompson@workiva.com",
           "role": "developer",
           "approved": false
         },
         {
           "name": "Matthew Nitschke",
-          "email": null,
+          "email": "matthew.nitschke@workiva.com",
           "role": "developer",
           "approved": false
         },
         {
-          "name": null,
-          "email": null,
+          "name": "Rob Becker",
+          "email": "rob.becker@workiva.com",
           "role": "product",
           "approved": false
         }
@@ -771,25 +771,25 @@
         },
         {
           "name": "Dominic Frost",
-          "email": null,
+          "email": "dominic.frost@workiva.com",
           "role": "developer",
           "approved": false
         },
         {
           "name": "Spencer Cornish",
+          "email": "spencer.cornish@workiva.com",
+          "role": "developer",
+          "approved": false
+        },
+        {
+          "name": "Justin Drolet",
           "email": null,
           "role": "developer",
           "approved": false
         },
         {
-          "name": "justindrolet-wf",
-          "email": null,
-          "role": "developer",
-          "approved": false
-        },
-        {
-          "name": null,
-          "email": null,
+          "name": "Brendan Corcoran",
+          "email": "brendan.corcoran@workiva.com",
           "role": "product",
           "approved": false
         }
@@ -1045,25 +1045,25 @@
         },
         {
           "name": "bender-wk",
-          "email": null,
+          "email": "bender@workiva.com",
           "role": "developer",
           "approved": false
         },
         {
           "name": "Brett Meyer",
-          "email": null,
+          "email": "brett.meyer@workiva.com",
           "role": "developer",
           "approved": false
         },
         {
           "name": "Dusty Holmes",
-          "email": null,
+          "email": "dusty.holmes@workiva.com",
           "role": "developer",
           "approved": false
         },
         {
-          "name": null,
-          "email": null,
+          "name": "Joel Barbour",
+          "email": "joel.barbour@workiva.com",
           "role": "product",
           "approved": false
         }
@@ -3559,25 +3559,25 @@
         },
         {
           "name": "Daniel Szopa",
-          "email": null,
+          "email": "daniel.szopa@workiva.com",
           "role": "developer",
           "approved": false
         },
         {
           "name": "Brian Neal",
-          "email": null,
+          "email": "brian.neal@workiva.com",
           "role": "developer",
           "approved": false
         },
         {
           "name": "Dana Oredson",
-          "email": null,
+          "email": "dana.oredson@workiva.com",
           "role": "developer",
           "approved": false
         },
         {
-          "name": null,
-          "email": null,
+          "name": "Pete Marzullo",
+          "email": "pete.marzullo@workiva.com",
           "role": "product",
           "approved": false
         }
@@ -4885,26 +4885,26 @@
           "approved": false
         },
         {
-          "name": "Lindsey",
-          "email": null,
+          "name": "Lindsey Hanna",
+          "email": "lindsey.hanna@workiva.com",
           "role": "developer",
           "approved": false
         },
         {
-          "name": "garyingram-wf",
-          "email": null,
+          "name": "Gary Ingram",
+          "email": "gary.ingram@workiva.com",
           "role": "developer",
           "approved": false
         },
         {
           "name": "Matt Sanders",
-          "email": null,
+          "email": "matt.sanders@workiva.com",
           "role": "developer",
           "approved": false
         },
         {
-          "name": null,
-          "email": null,
+          "name": "Agustin Mestre",
+          "email": "agustin.mestre@workiva.com",
           "role": "product",
           "approved": false
         }
@@ -4988,20 +4988,20 @@
           "approved": false
         },
         {
-          "name": "Kyle",
-          "email": null,
+          "name": "Kyle Ferguson",
+          "email": "kyle.ferguson@workiva.com",
           "role": "developer",
           "approved": false
         },
         {
-          "name": "matthewward-wf",
-          "email": null,
+          "name": "Matthew Ward",
+          "email": "matthew.ward@workiva.com",
           "role": "developer",
           "approved": false
         },
         {
-          "name": null,
-          "email": null,
+          "name": "Mike Salem",
+          "email": "mike.salem@workiva.com",
           "role": "product",
           "approved": false
         }
@@ -5193,26 +5193,26 @@
           "approved": false
         },
         {
-          "name": "hunterbreathat-wk",
-          "email": null,
+          "name": "Hunter Breathat",
+          "email": "hunter.breathat@workiva.com",
           "role": "developer",
           "approved": false
         },
         {
-          "name": "spencerkeene-wk",
-          "email": null,
+          "name": "Spencer Keene",
+          "email": "spencer.keene@workiva.com",
           "role": "developer",
           "approved": false
         },
         {
-          "name": "jimhotchkin-wf",
-          "email": null,
+          "name": "Jim Hotchkin",
+          "email": "jim.hotchkin@workiva.com",
           "role": "developer",
           "approved": false
         },
         {
-          "name": null,
-          "email": null,
+          "name": "Mike Salem",
+          "email": "mike.salem@workiva.com",
           "role": "product",
           "approved": false
         }
@@ -5665,26 +5665,26 @@
           "approved": false
         },
         {
-          "name": "Lindsey",
-          "email": null,
+          "name": "Lindsey Hanna",
+          "email": "lindsey.hanna@workiva.com",
           "role": "developer",
           "approved": false
         },
         {
           "name": "Matthew Nitschke",
-          "email": null,
+          "email": "matthew.nitschke@workiva.com",
           "role": "developer",
           "approved": false
         },
         {
           "name": "bender-wk",
-          "email": null,
+          "email": "bender@workiva.com",
           "role": "developer",
           "approved": false
         },
         {
-          "name": null,
-          "email": null,
+          "name": "Agustin Mestre",
+          "email": "agustin.mestre@workiva.com",
           "role": "product",
           "approved": false
         }
@@ -6003,25 +6003,25 @@
         },
         {
           "name": "Matthew Nitschke",
-          "email": null,
+          "email": "matthew.nitschke@workiva.com",
           "role": "developer",
           "approved": false
         },
         {
           "name": "Adam Gaudreau",
-          "email": null,
+          "email": "adam.gaudreau@workiva.com",
           "role": "developer",
           "approved": false
         },
         {
           "name": "Michael Carter",
-          "email": null,
+          "email": "michael.carter@workiva.com",
           "role": "developer",
           "approved": false
         },
         {
-          "name": null,
-          "email": null,
+          "name": "Rob Becker",
+          "email": "rob.becker@workiva.com",
           "role": "product",
           "approved": false
         }
@@ -6163,7 +6163,7 @@
         },
         {
           "name": "Brandon Rodgers",
-          "email": null,
+          "email": "brandon.rodgers@workiva.com",
           "role": "developer",
           "approved": false
         },
@@ -6174,14 +6174,20 @@
           "approved": false
         },
         {
-          "name": "meganeberle-wk",
-          "email": null,
+          "name": "Megan Eberle",
+          "email": "megan.eberle@workiva.com",
           "role": "developer",
           "approved": false
         },
         {
-          "name": null,
-          "email": null,
+          "name": "Rena Ding",
+          "email": "rena.ding@workiva.com",
+          "role": "product",
+          "approved": false
+        },
+        {
+          "name": "Jorge Solis",
+          "email": "jorge.solis@workiva.com",
           "role": "product",
           "approved": false
         }
@@ -6211,26 +6217,26 @@
           "approved": false
         },
         {
-          "name": "erikpetersen-wf",
-          "email": null,
+          "name": "Erik Petersen",
+          "email": "erik.petersen@workiva.com",
           "role": "developer",
           "approved": false
         },
         {
-          "name": "nickdilabio-wf",
-          "email": null,
+          "name": "Nick DiLabio",
+          "email": "nick.dilabio@workiva.com",
           "role": "developer",
           "approved": false
         },
         {
-          "name": "matthewward-wf",
-          "email": null,
+          "name": "Matthew Ward",
+          "email": "matthew.ward@workiva.com",
           "role": "developer",
           "approved": false
         },
         {
-          "name": null,
-          "email": null,
+          "name": "Kevin Walker",
+          "email": "kevin.walker@workiva.com",
           "role": "product",
           "approved": false
         }
@@ -6629,26 +6635,26 @@
           "approved": false
         },
         {
-          "name": "andrewalbers-wf",
-          "email": null,
+          "name": "Andrew Albers",
+          "email": "andrew.albers@workiva.com",
           "role": "developer",
           "approved": false
         },
         {
           "name": "Pat Kujawa",
-          "email": null,
+          "email": "pat.kujawa@workiva.com",
           "role": "developer",
           "approved": false
         },
         {
-          "name": "stephenbush-wf",
-          "email": null,
+          "name": "Stephen Bush",
+          "email": "stephen.bush@workiva.com",
           "role": "developer",
           "approved": false
         },
         {
-          "name": null,
-          "email": null,
+          "name": "Agustin Mestre",
+          "email": "agustin.mestre@workiva.com",
           "role": "product",
           "approved": false
         }
@@ -6679,25 +6685,25 @@
         },
         {
           "name": "Matt Sanders",
-          "email": null,
+          "email": "matt.sanders@workiva.com",
           "role": "developer",
           "approved": false
         },
         {
           "name": "Brian Brookes",
-          "email": null,
+          "email": "brian.brookes@workiva.com",
           "role": "developer",
           "approved": false
         },
         {
           "name": "Brandon Rodgers",
-          "email": null,
+          "email": "brandon.rodgers@workiva.com",
           "role": "developer",
           "approved": false
         },
         {
-          "name": null,
-          "email": null,
+          "name": "Agustin Mestre",
+          "email": "agustin.mestre@workiva.com",
           "role": "product",
           "approved": false
         }
@@ -7638,25 +7644,25 @@
         },
         {
           "name": "Rachael Reimanis",
-          "email": null,
+          "email": "rachael.reimanis@workiva.com",
           "role": "developer",
           "approved": false
         },
         {
-          "name": "justindrolet-wf",
+          "name": "Justin Drolet",
           "email": null,
           "role": "developer",
           "approved": false
         },
         {
           "name": "Spencer Cornish",
-          "email": null,
+          "email": "spencer.cornish@workiva.com",
           "role": "developer",
           "approved": false
         },
         {
-          "name": null,
-          "email": null,
+          "name": "Brendan Corcoran",
+          "email": "brendan.corcoran@workiva.com",
           "role": "product",
           "approved": false
         }
@@ -7758,26 +7764,26 @@
           "approved": false
         },
         {
-          "name": "paulankenman-wf",
-          "email": null,
+          "name": "Paul Ankenman",
+          "email": "paul.ankenman@workiva.com",
           "role": "developer",
           "approved": false
         },
         {
           "name": "Nathan Raleigh",
-          "email": null,
+          "email": "nathan.raleigh@workiva.com",
           "role": "developer",
           "approved": false
         },
         {
           "name": "Chris Hague",
-          "email": null,
+          "email": "chris.hague@workiva.com",
           "role": "developer",
           "approved": false
         },
         {
-          "name": null,
-          "email": null,
+          "name": "Agustin Mestre",
+          "email": "agustin.mestre@workiva.com",
           "role": "product",
           "approved": false
         }
@@ -7844,25 +7850,25 @@
         },
         {
           "name": "Brian Neal",
-          "email": null,
+          "email": "brian.neal@workiva.com",
           "role": "developer",
           "approved": false
         },
         {
-          "name": "emanisaacks-wf",
+          "name": "Eman Isaacks",
           "email": null,
           "role": "developer",
           "approved": false
         },
         {
           "name": "Harry Zumwalt",
-          "email": null,
+          "email": "harry.zumwalt@workiva.com",
           "role": "developer",
           "approved": false
         },
         {
-          "name": null,
-          "email": null,
+          "name": "Cindy Liu",
+          "email": "cindy.liu@workiva.com",
           "role": "product",
           "approved": false
         }
@@ -8392,25 +8398,25 @@
         },
         {
           "name": "Luis Gomez",
+          "email": "luis.gomez@workiva.com",
+          "role": "developer",
+          "approved": false
+        },
+        {
+          "name": "Paul Ankenman",
+          "email": "paul.ankenman@workiva.com",
+          "role": "developer",
+          "approved": false
+        },
+        {
+          "name": "Justin Drolet",
           "email": null,
           "role": "developer",
           "approved": false
         },
         {
-          "name": "paulankenman-wf",
-          "email": null,
-          "role": "developer",
-          "approved": false
-        },
-        {
-          "name": "justindrolet-wf",
-          "email": null,
-          "role": "developer",
-          "approved": false
-        },
-        {
-          "name": null,
-          "email": null,
+          "name": "Brendan Corcoran",
+          "email": "brendan.corcoran@workiva.com",
           "role": "product",
           "approved": false
         }
@@ -8549,25 +8555,25 @@
         },
         {
           "name": "Jordan Ross",
-          "email": null,
+          "email": "jordan.ross@workiva.com",
           "role": "developer",
           "approved": false
         },
         {
           "name": "Pol Sieira",
-          "email": null,
+          "email": "pol.sieira@workiva.com",
           "role": "developer",
           "approved": false
         },
         {
           "name": "Bryan Rezende",
-          "email": null,
+          "email": "bryan.rezende@workiva.com",
           "role": "developer",
           "approved": false
         },
         {
-          "name": null,
-          "email": null,
+          "name": "Enobong Udoko",
+          "email": "enobong.udoko@workiva.com",
           "role": "product",
           "approved": false
         }
@@ -9111,20 +9117,20 @@
           "approved": false
         },
         {
-          "name": "Kyle",
-          "email": null,
+          "name": "Kyle Ferguson",
+          "email": "kyle.ferguson@workiva.com",
           "role": "developer",
           "approved": false
         },
         {
           "name": "Aisha Evering",
-          "email": null,
+          "email": "aisha.evering@workiva.com",
           "role": "developer",
           "approved": false
         },
         {
-          "name": null,
-          "email": null,
+          "name": "Deepak Bharadwaj (interim)",
+          "email": "deepak.bharadwaj@workiva.com",
           "role": "product",
           "approved": false
         }
@@ -9191,25 +9197,25 @@
         },
         {
           "name": "Dominic Frost",
-          "email": null,
+          "email": "dominic.frost@workiva.com",
           "role": "developer",
           "approved": false
         },
         {
           "name": "Rachael Reimanis",
-          "email": null,
+          "email": "rachael.reimanis@workiva.com",
           "role": "developer",
           "approved": false
         },
         {
           "name": "Spencer Cornish",
-          "email": null,
+          "email": "spencer.cornish@workiva.com",
           "role": "developer",
           "approved": false
         },
         {
-          "name": null,
-          "email": null,
+          "name": "Brendan Corcoran",
+          "email": "brendan.corcoran@workiva.com",
           "role": "product",
           "approved": false
         }
@@ -9267,26 +9273,32 @@
           "approved": false
         },
         {
-          "name": "aaronforest-wf",
-          "email": null,
+          "name": "Aaron Forest",
+          "email": "aaron.forest@workiva.com",
           "role": "developer",
           "approved": false
         },
         {
-          "name": "bradybecker-wf",
-          "email": null,
+          "name": "Brady Becker",
+          "email": "brady.becker@workiva.com",
           "role": "developer",
           "approved": false
         },
         {
-          "name": "patrickoconnor-wf",
-          "email": null,
+          "name": "Patrick O'Connor",
+          "email": "patrick.oconnor@workiva.com",
           "role": "developer",
           "approved": false
         },
         {
-          "name": null,
-          "email": null,
+          "name": "Stephen Whinston",
+          "email": "stephen.whinston@workiva.com",
+          "role": "product",
+          "approved": false
+        },
+        {
+          "name": "Ruby Blau",
+          "email": "ruby.blau@workiva.com",
           "role": "product",
           "approved": false
         }
@@ -9876,26 +9888,26 @@
           "approved": false
         },
         {
-          "name": "bradybecker-wf",
-          "email": null,
+          "name": "Brady Becker",
+          "email": "brady.becker@workiva.com",
           "role": "developer",
           "approved": false
         },
         {
           "name": "Fred Kneeland",
-          "email": null,
+          "email": "fred.kneeland@workiva.com",
           "role": "developer",
           "approved": false
         },
         {
           "name": "Jordaen Graham",
-          "email": null,
+          "email": "jordaen.graham@workiva.com",
           "role": "developer",
           "approved": false
         },
         {
-          "name": null,
-          "email": null,
+          "name": "Deepak Bharadwaj (interim)",
+          "email": "deepak.bharadwaj@workiva.com",
           "role": "product",
           "approved": false
         }
@@ -9970,26 +9982,26 @@
           "approved": false
         },
         {
-          "name": "jonathanbae-wk",
-          "email": null,
+          "name": "Jonathan Bae",
+          "email": "jonathan.bae@workiva.com",
           "role": "developer",
           "approved": false
         },
         {
-          "name": "mikebreecher-wf",
-          "email": null,
+          "name": "Mike Breecher",
+          "email": "mike.breecher@workiva.com",
           "role": "developer",
           "approved": false
         },
         {
-          "name": "camillemorell-wk",
-          "email": null,
+          "name": "Camille Morell",
+          "email": "Camille.Morell@workiva.com",
           "role": "developer",
           "approved": false
         },
         {
-          "name": null,
-          "email": null,
+          "name": "Agustin Mestre",
+          "email": "agustin.mestre@workiva.com",
           "role": "product",
           "approved": false
         }
@@ -10110,13 +10122,13 @@
         },
         {
           "name": "Tim Gilbert",
-          "email": null,
+          "email": "tim.gilbert@workiva.com",
           "role": "developer",
           "approved": false
         },
         {
           "name": "Timothy Steward",
-          "email": null,
+          "email": "timothy.steward@workiva.com",
           "role": "developer",
           "approved": false
         },
@@ -10127,8 +10139,8 @@
           "approved": false
         },
         {
-          "name": null,
-          "email": null,
+          "name": "Pete Marzullo",
+          "email": "pete.marzullo@workiva.com",
           "role": "product",
           "approved": false
         }
@@ -10230,26 +10242,26 @@
           "approved": false
         },
         {
-          "name": "brandonhoeksema-wk",
-          "email": null,
+          "name": "Brandon Hoeksema",
+          "email": "brandon.hoeksema@workiva.com",
           "role": "developer",
           "approved": false
         },
         {
-          "name": "simonkoeten-wk",
-          "email": null,
+          "name": "Simon Koeten",
+          "email": "simon.koeten@workiva.com",
           "role": "developer",
           "approved": false
         },
         {
           "name": "Alex Whirley",
-          "email": null,
+          "email": "alex.whirley@workiva.com",
           "role": "developer",
           "approved": false
         },
         {
-          "name": null,
-          "email": null,
+          "name": "Michael Lerch",
+          "email": "michael.lerch@workiva.com",
           "role": "product",
           "approved": false
         }
@@ -10316,25 +10328,37 @@
         },
         {
           "name": "Regen Van Walbeek",
-          "email": null,
+          "email": "regen.vanwalbeek@workiva.com",
           "role": "developer",
           "approved": false
         },
         {
           "name": "Alan Streit",
-          "email": null,
+          "email": "alan.streit@workiva.com",
           "role": "developer",
           "approved": false
         },
         {
-          "name": "brendanburke-wk",
-          "email": null,
+          "name": "Brendan Burke",
+          "email": "brendan.burke@workiva.com",
           "role": "developer",
           "approved": false
         },
         {
-          "name": null,
-          "email": null,
+          "name": "Lucy Alexander",
+          "email": "lucy.alexander@workiva.com",
+          "role": "product",
+          "approved": false
+        },
+        {
+          "name": "Michael Cox",
+          "email": "michael.cox@workiva.com",
+          "role": "product",
+          "approved": false
+        },
+        {
+          "name": "Becky Darom",
+          "email": "becky.darom@workiva.com",
           "role": "product",
           "approved": false
         }
@@ -10589,26 +10613,26 @@
           "approved": false
         },
         {
-          "name": "mindeerickson-wf",
-          "email": null,
+          "name": "Minde Erickson",
+          "email": "minde.erickson@workiva.com",
           "role": "developer",
           "approved": false
         },
         {
           "name": "Travis Torline",
-          "email": null,
+          "email": "travis.torline@workiva.com",
           "role": "developer",
           "approved": false
         },
         {
-          "name": "davidevans-wk",
-          "email": null,
+          "name": "David Evans",
+          "email": "david.evans@workiva.com",
           "role": "developer",
           "approved": false
         },
         {
-          "name": null,
-          "email": null,
+          "name": "Agustin Mestre",
+          "email": "agustin.mestre@workiva.com",
           "role": "product",
           "approved": false
         }
@@ -10701,26 +10725,26 @@
           "approved": false
         },
         {
-          "name": "jimhotchkin-wf",
-          "email": null,
+          "name": "Jim Hotchkin",
+          "email": "jim.hotchkin@workiva.com",
           "role": "developer",
           "approved": false
         },
         {
-          "name": "spencerkeene-wk",
-          "email": null,
+          "name": "Spencer Keene",
+          "email": "spencer.keene@workiva.com",
           "role": "developer",
           "approved": false
         },
         {
-          "name": "hunterbreathat-wk",
-          "email": null,
+          "name": "Hunter Breathat",
+          "email": "hunter.breathat@workiva.com",
           "role": "developer",
           "approved": false
         },
         {
-          "name": null,
-          "email": null,
+          "name": "Kevin Walker",
+          "email": "kevin.walker@workiva.com",
           "role": "product",
           "approved": false
         }
@@ -10862,25 +10886,31 @@
         },
         {
           "name": "Dana Oredson",
-          "email": null,
+          "email": "dana.oredson@workiva.com",
           "role": "developer",
           "approved": false
         },
         {
           "name": "Sam Jackson",
-          "email": null,
+          "email": "samuel.jackson@workiva.com",
           "role": "developer",
           "approved": false
         },
         {
           "name": "Brian Neal",
-          "email": null,
+          "email": "brian.neal@workiva.com",
           "role": "developer",
           "approved": false
         },
         {
-          "name": null,
-          "email": null,
+          "name": "Julia Gillmeister",
+          "email": "julia.gillmeister@workiva.com",
+          "role": "product",
+          "approved": false
+        },
+        {
+          "name": "Emily Jenkins",
+          "email": "emily.jenkins@workiva.com",
           "role": "product",
           "approved": false
         }
@@ -11063,26 +11093,26 @@
           "approved": false
         },
         {
-          "name": "aaronforest-wf",
-          "email": null,
+          "name": "Aaron Forest",
+          "email": "aaron.forest@workiva.com",
           "role": "developer",
           "approved": false
         },
         {
-          "name": "olesiathoms-wk",
-          "email": null,
+          "name": "Olesia Thoms",
+          "email": "olesia.thoms@workiva.com",
           "role": "developer",
           "approved": false
         },
         {
-          "name": "bradybecker-wf",
-          "email": null,
+          "name": "Brady Becker",
+          "email": "brady.becker@workiva.com",
           "role": "developer",
           "approved": false
         },
         {
-          "name": null,
-          "email": null,
+          "name": "Deepak Bharadwaj (interim)",
+          "email": "deepak.bharadwaj@workiva.com",
           "role": "product",
           "approved": false
         }
@@ -11113,25 +11143,25 @@
         },
         {
           "name": "Braeden Young",
-          "email": null,
+          "email": "braeden.young@workiva.com",
           "role": "developer",
           "approved": false
         },
         {
           "name": "Justin Rhude",
-          "email": null,
+          "email": "justin.rhude@workiva.com",
           "role": "developer",
           "approved": false
         },
         {
-          "name": "dipeekaluitel-wk",
-          "email": null,
+          "name": "Dipeeka Luitel",
+          "email": "dipeeka.luitel@workiva.com",
           "role": "developer",
           "approved": false
         },
         {
-          "name": null,
-          "email": null,
+          "name": "Deepak Bharadwaj (interim)",
+          "email": "deepak.bharadwaj@workiva.com",
           "role": "product",
           "approved": false
         }
@@ -11224,26 +11254,26 @@
           "approved": false
         },
         {
-          "name": "patrickofriel-wk",
-          "email": null,
+          "name": "Patrick OFriel",
+          "email": "patrick.ofriel@workiva.com",
           "role": "developer",
           "approved": false
         },
         {
           "name": "Andy Riesenbach",
-          "email": null,
+          "email": "andy.riesenbach@workiva.com",
           "role": "developer",
           "approved": false
         },
         {
-          "name": "timbeede-wk",
-          "email": null,
+          "name": "Tim Beede",
+          "email": "tim.beede@workiva.com",
           "role": "developer",
           "approved": false
         },
         {
-          "name": null,
-          "email": null,
+          "name": "Meg Louw",
+          "email": "meg.louw@workiva.com",
           "role": "product",
           "approved": false
         }
@@ -11364,26 +11394,26 @@
       "repo": "tasker-ui",
       "stakeholders": [
         {
-          "name": "kristinrichards-wk",
-          "email": null,
+          "name": "Kristin Richards",
+          "email": "kristin.richards@workiva.com",
           "role": "developer",
           "approved": false
         },
         {
           "name": "Michael Carter",
-          "email": null,
+          "email": "michael.carter@workiva.com",
           "role": "developer",
           "approved": false
         },
         {
           "name": "Tom Evans (he/him)",
-          "email": null,
+          "email": "thomas.evans@workiva.com",
           "role": "developer",
           "approved": false
         },
         {
-          "name": null,
-          "email": null,
+          "name": "Mollie Brien",
+          "email": "mollie.brien@workiva.com",
           "role": "product",
           "approved": false
         }
@@ -11503,7 +11533,7 @@
         },
         {
           "name": "Travis Torline",
-          "email": null,
+          "email": "travis.torline@workiva.com",
           "role": "developer",
           "approved": false
         },
@@ -11515,13 +11545,13 @@
         },
         {
           "name": "Brandon Rodgers",
-          "email": null,
+          "email": "brandon.rodgers@workiva.com",
           "role": "developer",
           "approved": false
         },
         {
-          "name": null,
-          "email": null,
+          "name": "Agustin Mestre",
+          "email": "agustin.mestre@workiva.com",
           "role": "product",
           "approved": false
         }
@@ -11569,26 +11599,26 @@
           "approved": false
         },
         {
-          "name": "chriskearse-wk",
-          "email": null,
+          "name": "Chris Kearse",
+          "email": "chris.kearse@workiva.com",
           "role": "developer",
           "approved": false
         },
         {
           "name": "Jordan Ross",
-          "email": null,
+          "email": "jordan.ross@workiva.com",
           "role": "developer",
           "approved": false
         },
         {
           "name": "Bryan Rezende",
-          "email": null,
+          "email": "bryan.rezende@workiva.com",
           "role": "developer",
           "approved": false
         },
         {
-          "name": null,
-          "email": null,
+          "name": "Jesus Bouzada",
+          "email": "jesus.bouzada@workiva.com",
           "role": "product",
           "approved": false
         }
@@ -11727,19 +11757,25 @@
         },
         {
           "name": "Charlie Steenhagen",
-          "email": null,
+          "email": "charlie.steenhagen@workiva.com",
           "role": "developer",
           "approved": false
         },
         {
-          "name": "ryanmcnab-wk",
-          "email": null,
+          "name": "Ryan McNab",
+          "email": "ryan.mcnab@workiva.com",
           "role": "developer",
           "approved": false
         },
         {
-          "name": null,
-          "email": null,
+          "name": "Julia Gillmeister",
+          "email": "julia.gillmeister@workiva.com",
+          "role": "product",
+          "approved": false
+        },
+        {
+          "name": "Emily Jenkins",
+          "email": "emily.jenkins@workiva.com",
           "role": "product",
           "approved": false
         }
@@ -11814,26 +11850,26 @@
           "approved": false
         },
         {
-          "name": "danieloloughlin-wk",
-          "email": null,
+          "name": "Daniel O'Loughlin",
+          "email": "daniel.oloughlin@workiva.com",
           "role": "developer",
           "approved": false
         },
         {
-          "name": "jayleeconlin-wk",
-          "email": null,
+          "name": "Jaylee Conlin",
+          "email": "jaylee.conlin@workiva.com",
           "role": "developer",
           "approved": false
         },
         {
-          "name": "davidkelly-wk",
-          "email": null,
+          "name": "David Kelly",
+          "email": "david.kelly@workiva.com",
           "role": "developer",
           "approved": false
         },
         {
-          "name": null,
-          "email": null,
+          "name": "Agustin Mestre",
+          "email": "agustin.mestre@workiva.com",
           "role": "product",
           "approved": false
         }
@@ -11983,25 +12019,25 @@
         },
         {
           "name": "Tash Dunkel",
-          "email": null,
+          "email": "natasha.dunkel@workiva.com",
           "role": "developer",
           "approved": false
         },
         {
           "name": "Brian Neal",
-          "email": null,
+          "email": "brian.neal@workiva.com",
           "role": "developer",
           "approved": false
         },
         {
           "name": "Harry Zumwalt",
-          "email": null,
+          "email": "harry.zumwalt@workiva.com",
           "role": "developer",
           "approved": false
         },
         {
-          "name": null,
-          "email": null,
+          "name": "Cindy Liu",
+          "email": "cindy.liu@workiva.com",
           "role": "product",
           "approved": false
         }
@@ -12064,20 +12100,20 @@
           "approved": false
         },
         {
-          "name": "camillemorell-wk",
-          "email": null,
+          "name": "Camille Morell",
+          "email": "Camille.Morell@workiva.com",
           "role": "developer",
           "approved": false
         },
         {
-          "name": "jonathanbae-wk",
-          "email": null,
+          "name": "Jonathan Bae",
+          "email": "jonathan.bae@workiva.com",
           "role": "developer",
           "approved": false
         },
         {
-          "name": null,
-          "email": null,
+          "name": "Agustin Mestre",
+          "email": "agustin.mestre@workiva.com",
           "role": "product",
           "approved": false
         }
@@ -12179,26 +12215,26 @@
           "approved": false
         },
         {
-          "name": "Kyle",
-          "email": null,
+          "name": "Kyle Ferguson",
+          "email": "kyle.ferguson@workiva.com",
           "role": "developer",
           "approved": false
         },
         {
           "name": "Michael Carter",
-          "email": null,
+          "email": "michael.carter@workiva.com",
           "role": "developer",
           "approved": false
         },
         {
           "name": "Jordan Ross",
-          "email": null,
+          "email": "jordan.ross@workiva.com",
           "role": "developer",
           "approved": false
         },
         {
-          "name": null,
-          "email": null,
+          "name": "Rob Becker",
+          "email": "rob.becker@workiva.com",
           "role": "product",
           "approved": false
         }
@@ -12237,20 +12273,20 @@
           "approved": false
         },
         {
-          "name": "jonathanbae-wk",
-          "email": null,
+          "name": "Jonathan Bae",
+          "email": "jonathan.bae@workiva.com",
           "role": "developer",
           "approved": false
         },
         {
-          "name": "sureshrajendran-wk",
-          "email": null,
+          "name": "Suresh Rajendran",
+          "email": "suresh.rajendran@workiva.com",
           "role": "developer",
           "approved": false
         },
         {
-          "name": null,
-          "email": null,
+          "name": "Agustin Mestre",
+          "email": "agustin.mestre@workiva.com",
           "role": "product",
           "approved": false
         }
@@ -12326,25 +12362,25 @@
         },
         {
           "name": "Chrispy Bandrowsky",
-          "email": null,
+          "email": "chris.bandrowsky@workiva.com",
           "role": "developer",
           "approved": false
         },
         {
           "name": "Dominic Frost",
-          "email": null,
+          "email": "dominic.frost@workiva.com",
           "role": "developer",
           "approved": false
         },
         {
           "name": "Laura Schulz",
-          "email": null,
+          "email": "laura.schulz@workiva.com",
           "role": "developer",
           "approved": false
         },
         {
-          "name": null,
-          "email": null,
+          "name": "Brendan Corcoran",
+          "email": "brendan.corcoran@workiva.com",
           "role": "product",
           "approved": false
         }
@@ -12396,13 +12432,13 @@
         },
         {
           "name": "Derek Olsthoorn",
-          "email": null,
+          "email": "derek.olsthoorn@workiva.com",
           "role": "developer",
           "approved": false
         },
         {
-          "name": null,
-          "email": null,
+          "name": "Cindy Liu",
+          "email": "cindy.liu@workiva.com",
           "role": "product",
           "approved": false
         }
@@ -12459,14 +12495,14 @@
           "approved": false
         },
         {
-          "name": "jonathanbae-wk",
-          "email": null,
+          "name": "Jonathan Bae",
+          "email": "jonathan.bae@workiva.com",
           "role": "developer",
           "approved": false
         },
         {
-          "name": null,
-          "email": null,
+          "name": "Agustin Mestre",
+          "email": "agustin.mestre@workiva.com",
           "role": "product",
           "approved": false
         }
@@ -12567,26 +12603,26 @@
           "approved": false
         },
         {
-          "name": "jonathanbae-wk",
-          "email": null,
+          "name": "Jonathan Bae",
+          "email": "jonathan.bae@workiva.com",
           "role": "developer",
           "approved": false
         },
         {
-          "name": "camillemorell-wk",
-          "email": null,
+          "name": "Camille Morell",
+          "email": "Camille.Morell@workiva.com",
           "role": "developer",
           "approved": false
         },
         {
-          "name": "brandonhoeksema-wk",
-          "email": null,
+          "name": "Brandon Hoeksema",
+          "email": "brandon.hoeksema@workiva.com",
           "role": "developer",
           "approved": false
         },
         {
-          "name": null,
-          "email": null,
+          "name": "Agustin Mestre",
+          "email": "agustin.mestre@workiva.com",
           "role": "product",
           "approved": false
         }
@@ -12662,25 +12698,25 @@
         },
         {
           "name": "Taylor Weil",
-          "email": null,
+          "email": "taylor.weil@workiva.com",
           "role": "developer",
           "approved": false
         },
         {
-          "name": "sidpitt-wk",
-          "email": null,
+          "name": "Sid Pitt",
+          "email": "sid.pitt@workiva.com",
           "role": "developer",
           "approved": false
         },
         {
-          "name": "henryeichten-wk",
-          "email": null,
+          "name": "Henry Eichten",
+          "email": "henry.eichten@workiva.com",
           "role": "developer",
           "approved": false
         },
         {
-          "name": null,
-          "email": null,
+          "name": "Siju Varghese",
+          "email": "siju.varghese@workiva.com",
           "role": "product",
           "approved": false
         }
@@ -12743,7 +12779,7 @@
         },
         {
           "name": "Brandon Rodgers",
-          "email": null,
+          "email": "brandon.rodgers@workiva.com",
           "role": "developer",
           "approved": false
         },
@@ -12755,13 +12791,13 @@
         },
         {
           "name": "Abigail Beets",
-          "email": null,
+          "email": "abigail.beets@workiva.com",
           "role": "developer",
           "approved": false
         },
         {
-          "name": null,
-          "email": null,
+          "name": "Agustin Mestre",
+          "email": "agustin.mestre@workiva.com",
           "role": "product",
           "approved": false
         }
@@ -12783,8 +12819,8 @@
       "repo": "app_intelligence_dart",
       "stakeholders": [
         {
-          "name": "sebastianmalysa-wf",
-          "email": null,
+          "name": "Sebastian Malysa",
+          "email": "sebastian.malysa@workiva.com",
           "role": "developer",
           "approved": false
         },
@@ -12796,13 +12832,13 @@
         },
         {
           "name": "Todd Beckman",
-          "email": null,
+          "email": "todd.beckman@workiva.com",
           "role": "developer",
           "approved": false
         },
         {
-          "name": null,
-          "email": null,
+          "name": "Dave Eickelberg",
+          "email": "dave.eickelberg@workiva.com",
           "role": "product",
           "approved": false
         }
@@ -12821,26 +12857,26 @@
           "approved": false
         },
         {
-          "name": "amaicawebb-wk",
-          "email": null,
+          "name": "Amaica Webb",
+          "email": "amaica.webb@workiva.com",
           "role": "developer",
           "approved": false
         },
         {
-          "name": "mindeerickson-wf",
-          "email": null,
+          "name": "Minde Erickson",
+          "email": "minde.erickson@workiva.com",
           "role": "developer",
           "approved": false
         },
         {
           "name": "Carly Schweigert",
-          "email": null,
+          "email": "carly.schweigert@workiva.com",
           "role": "developer",
           "approved": false
         },
         {
-          "name": null,
-          "email": null,
+          "name": "Agustin Mestre",
+          "email": "agustin.mestre@workiva.com",
           "role": "product",
           "approved": false
         }
@@ -12925,26 +12961,26 @@
       "repo": "licensing_api_dart",
       "stakeholders": [
         {
-          "name": "aaronforest-wf",
-          "email": null,
+          "name": "Aaron Forest",
+          "email": "aaron.forest@workiva.com",
           "role": "developer",
           "approved": false
         },
         {
-          "name": "bradybecker-wf",
-          "email": null,
+          "name": "Brady Becker",
+          "email": "brady.becker@workiva.com",
           "role": "developer",
           "approved": false
         },
         {
           "name": "Thomas Maloney",
-          "email": null,
+          "email": "thomas.maloney@workiva.com",
           "role": "developer",
           "approved": false
         },
         {
-          "name": null,
-          "email": null,
+          "name": "Deepak Bharadwaj (interim)",
+          "email": "deepak.bharadwaj@workiva.com",
           "role": "product",
           "approved": false
         }
@@ -12972,25 +13008,25 @@
         },
         {
           "name": "Teodor Savin",
-          "email": null,
+          "email": "teodor.savin@workiva.com",
           "role": "developer",
           "approved": false
         },
         {
-          "name": "andibute-wk",
-          "email": null,
+          "name": "Andi Bute",
+          "email": "andi.bute@workiva.com",
           "role": "developer",
           "approved": false
         },
         {
           "name": "Theisen Sanders",
-          "email": null,
+          "email": "theisen.sanders@workiva.com",
           "role": "developer",
           "approved": false
         },
         {
-          "name": null,
-          "email": null,
+          "name": "Deepak Bharadwaj (interim)",
+          "email": "deepak.bharadwaj@workiva.com",
           "role": "product",
           "approved": false
         }
@@ -13074,8 +13110,8 @@
           "approved": false
         },
         {
-          "name": null,
-          "email": null,
+          "name": "Agustin Mestre",
+          "email": "agustin.mestre@workiva.com",
           "role": "product",
           "approved": false
         }
@@ -13107,25 +13143,25 @@
         },
         {
           "name": "Matthew Nitschke",
-          "email": null,
+          "email": "matthew.nitschke@workiva.com",
           "role": "developer",
           "approved": false
         },
         {
-          "name": "kirkrichardson-wk",
-          "email": null,
+          "name": "Kirk Richardson",
+          "email": "kirk.richardson@workiva.com",
           "role": "developer",
           "approved": false
         },
         {
           "name": "Corwin Weber",
-          "email": null,
+          "email": "corwin.weber@workiva.com",
           "role": "developer",
           "approved": false
         },
         {
-          "name": null,
-          "email": null,
+          "name": "Rob Becker",
+          "email": "rob.becker@workiva.com",
           "role": "product",
           "approved": false
         }
