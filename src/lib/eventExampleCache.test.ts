@@ -49,28 +49,28 @@ function event(): MigrationEvent {
   };
 }
 
-function tmpDb() {
+async function tmpDb() {
   const dir = mkdtempSync(join(tmpdir(), "sn-analytics-"));
-  return { dir, db: openAppDatabase(join(dir, "app.sqlite")) };
+  return { dir, db: await openAppDatabase(join(dir, "app.sqlite")) };
 }
 
-test("an example saved for one day is reused anywhere that day sits in the window", () => {
-  const { dir, db } = tmpDb();
+test("an example saved for one day is reused anywhere that day sits in the window", async () => {
+  const { dir, db } = await tmpDb();
   try {
-    putEventExample(db, "w_outline", "Rename Outline Title", "2026-08-19", sample, "2026-08-21T00:00:00.000Z");
-    expect(findEventExample(db, "w_outline", "Rename Outline Title", { start: "2026-08-17", end: "2026-08-19" })).toEqual(sample);
-    expect(findEventExample(db, "w_outline", "Rename Outline Title", { start: "2026-08-19", end: "2026-08-20" })?.ai?.duration).toBe("12");
-    expect(findEventExample(db, "w_outline", "Rename Outline Title", { start: "2026-08-17", end: "2026-08-18" })).toBeNull();
-    expect(cachedExampleEventNames(db, "w_outline", { start: "2026-08-17", end: "2026-08-20" })).toEqual(["Rename Outline Title"]);
-    expect(cachedExampleEventNames(db, "w_outline", { start: "2026-08-17", end: "2026-08-18" })).toEqual([]);
+    await putEventExample(db, "w_outline", "Rename Outline Title", "2026-08-19", sample, "2026-08-21T00:00:00.000Z");
+    expect(await findEventExample(db, "w_outline", "Rename Outline Title", { start: "2026-08-17", end: "2026-08-19" })).toEqual(sample);
+    expect((await findEventExample(db, "w_outline", "Rename Outline Title", { start: "2026-08-19", end: "2026-08-20" }))?.ai?.duration).toBe("12");
+    expect(await findEventExample(db, "w_outline", "Rename Outline Title", { start: "2026-08-17", end: "2026-08-18" })).toBeNull();
+    expect(await cachedExampleEventNames(db, "w_outline", { start: "2026-08-17", end: "2026-08-20" })).toEqual(["Rename Outline Title"]);
+    expect(await cachedExampleEventNames(db, "w_outline", { start: "2026-08-17", end: "2026-08-18" })).toEqual([]);
   } finally {
-    db.close();
+    await db.close();
     rmSync(dir, { recursive: true, force: true });
   }
 });
 
 test("a cached example skips the warehouse load", async () => {
-  const { dir, db } = tmpDb();
+  const { dir, db } = await tmpDb();
   try {
     let calls = 0;
     const load = async () => {
@@ -84,13 +84,13 @@ test("a cached example skips the warehouse load", async () => {
     expect(second.amp?.user).toBe("user-1");
     expect(calls).toBe(1);
   } finally {
-    db.close();
+    await db.close();
     rmSync(dir, { recursive: true, force: true });
   }
 });
 
 test("an example saved without property payloads is loaded again", async () => {
-  const { dir, db } = tmpDb();
+  const { dir, db } = await tmpDb();
   try {
     const stale: EventSample = {
       ...sample,
@@ -98,7 +98,7 @@ test("an example saved without property payloads is loaded again", async () => {
       ai: sample.ai,
     };
     if (stale.amp) delete (stale.amp as { properties?: unknown }).properties;
-    putEventExample(db, "w_outline", "Rename Outline Title", "2026-08-19", stale, "2026-08-21T00:00:00.000Z");
+    await putEventExample(db, "w_outline", "Rename Outline Title", "2026-08-19", stale, "2026-08-21T00:00:00.000Z");
     let calls = 0;
     const loaded = await loadCachedEventSample(db, "w_outline", event(), { start: "2026-08-17", end: "2026-08-19" }, async () => {
       calls += 1;
@@ -106,11 +106,11 @@ test("an example saved without property payloads is loaded again", async () => {
     });
     expect(calls).toBe(1);
     expect(loaded.amp?.properties).toEqual({ experienceName: "Outline" });
-    expect(findEventExample(db, "w_outline", "Rename Outline Title", { start: "2026-08-19", end: "2026-08-19" })?.amp?.properties).toEqual({
+    expect((await findEventExample(db, "w_outline", "Rename Outline Title", { start: "2026-08-19", end: "2026-08-19" }))?.amp?.properties).toEqual({
       experienceName: "Outline",
     });
   } finally {
-    db.close();
+    await db.close();
     rmSync(dir, { recursive: true, force: true });
   }
 });

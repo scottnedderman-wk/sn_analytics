@@ -14,15 +14,15 @@ import {
 import type { DashboardData } from "./model";
 import type { FetchImpl } from "./snowflakeEvents";
 
-function tmpDb() {
+async function tmpDb() {
   const dir = mkdtempSync(join(tmpdir(), "sn-analytics-"));
-  const db = openAppDatabase(join(dir, "app.sqlite"));
+  const db = await openAppDatabase(join(dir, "app.sqlite"));
   return { dir, db };
 }
 
 const window = { start: "2026-07-26", end: "2026-08-24" };
 
-test("ampHomepageVolumeSql groups by source_event_type and restricts to mapped names", () => {
+test("ampHomepageVolumeSql groups by source_event_type and restricts to mapped names", async () => {
   const sql = ampHomepageVolumeSql(window, ["General Experience Loading", "O'Brien"]);
   expect(sql).toContain("gold_prod.marts.fct_amplitude_events");
   expect(sql).toContain("source_event_type");
@@ -35,13 +35,13 @@ test("ampHomepageVolumeSql groups by source_event_type and restricts to mapped n
   expect(sql).toContain("'O''Brien'");
 });
 
-test("ampHomepageVolumeSql with empty names uses AND FALSE", () => {
+test("ampHomepageVolumeSql with empty names uses AND FALSE", async () => {
   const sql = ampHomepageVolumeSql(window, []);
   expect(sql).toContain("AND FALSE");
   expect(sql).not.toContain("IN ()");
 });
 
-test("aiHomepageVolumeSql dedicated identities aggregate without grouping by event", () => {
+test("aiHomepageVolumeSql dedicated identities aggregate without grouping by event", async () => {
   const sql = aiHomepageVolumeSql(window, [
     { aiCategory: "general", aiAction: "experience-loading" },
     { aiCategory: "workspace", aiAction: "create" },
@@ -53,7 +53,7 @@ test("aiHomepageVolumeSql dedicated identities aggregate without grouping by eve
   expect(sql).not.toContain("dimensions:event::VARCHAR");
 });
 
-test("aiHomepageVolumeSql named identities compact event filters per pair", () => {
+test("aiHomepageVolumeSql named identities compact event filters per pair", async () => {
   const sql = aiHomepageVolumeSql(window, [
     { aiCategory: "shell", aiAction: "generic-analytic", aiEvent: "aboutWorkiva" },
     { aiCategory: "shell", aiAction: "generic-analytic", aiEvent: "O'Brien" },
@@ -62,7 +62,7 @@ test("aiHomepageVolumeSql named identities compact event filters per pair", () =
   expect(sql).toContain("GROUP BY 1, 2, 3");
 });
 
-test("aiHomepageVolumeSql remainder identity aggregates without grouping by event", () => {
+test("aiHomepageVolumeSql remainder identity aggregates without grouping by event", async () => {
   const sql = aiHomepageVolumeSql(window, [
     { aiCategory: "shell", aiAction: "generic-analytic", aiEventExclude: ["aboutWorkiva"] },
   ]);
@@ -72,13 +72,13 @@ test("aiHomepageVolumeSql remainder identity aggregates without grouping by even
   expect(sql).not.toContain("GROUP BY 1, 2, 3");
 });
 
-test("aiHomepageVolumeSql with empty identities uses AND FALSE", () => {
+test("aiHomepageVolumeSql with empty identities uses AND FALSE", async () => {
   const sql = aiHomepageVolumeSql(window, []);
   expect(sql).toContain("AND FALSE");
   expect(sql).not.toContain("IN ()");
 });
 
-test("ampHomepageDailySql restricts to preview names", () => {
+test("ampHomepageDailySql restricts to preview names", async () => {
   const sql = ampHomepageDailySql(window, ["General Experience Loading", "O'Brien"]);
   expect(sql).toContain("event_date");
   expect(sql).toContain("TO_CHAR(event_date, 'YYYY-MM-DD')");
@@ -87,19 +87,19 @@ test("ampHomepageDailySql restricts to preview names", () => {
   expect(sql).toContain("GROUP BY 1, 2");
 });
 
-test("ampHomepageDailySql with empty names uses AND FALSE", () => {
+test("ampHomepageDailySql with empty names uses AND FALSE", async () => {
   const sql = ampHomepageDailySql(window, []);
   expect(sql).toContain("AND FALSE");
   expect(sql).not.toContain("IN ()");
 });
 
-test("ampHomepageDailySql with missing days uses IN", () => {
+test("ampHomepageDailySql with missing days uses IN", async () => {
   const sql = ampHomepageDailySql(window, ["General Experience Loading"], ["2026-08-17", "2026-08-18"]);
   expect(sql).toContain("event_date IN ('2026-08-17','2026-08-18')");
   expect(sql).not.toContain("BETWEEN");
 });
 
-test("aiHomepageDailySql dedicated identities aggregate without grouping by event", () => {
+test("aiHomepageDailySql dedicated identities aggregate without grouping by event", async () => {
   const sql = aiHomepageDailySql(window, [
     { aiCategory: "general", aiAction: "experience-loading" },
   ]);
@@ -108,13 +108,13 @@ test("aiHomepageDailySql dedicated identities aggregate without grouping by even
   expect(sql).not.toContain("GROUP BY 1, 2, 3, 4");
 });
 
-test("aiHomepageDailySql with empty identities uses AND FALSE", () => {
+test("aiHomepageDailySql with empty identities uses AND FALSE", async () => {
   const sql = aiHomepageDailySql(window, []);
   expect(sql).toContain("AND FALSE");
   expect(sql).not.toContain("IN ()");
 });
 
-test("aiHomepageDailySql remainder identity aggregates without grouping by event", () => {
+test("aiHomepageDailySql remainder identity aggregates without grouping by event", async () => {
   const sql = aiHomepageDailySql(window, [
     { aiCategory: "shell", aiAction: "generic-analytic", aiEventExclude: ["aboutWorkiva"] },
   ]);
@@ -125,7 +125,7 @@ test("aiHomepageDailySql remainder identity aggregates without grouping by event
 });
 
 test("refreshHomepageData fetches missing days then reads from sqlite", async () => {
-  const { dir, db } = tmpDb();
+  const { dir, db } = await tmpDb();
   try {
     const data: DashboardData = { provenance: "t", repos: [] };
     let calls = 0;
@@ -149,16 +149,16 @@ test("refreshHomepageData fetches missing days then reads from sqlite", async ()
     expect(out.volumeWindowDays).toBe(2);
     expect(out.volumeRefreshedAt).toBe("2026-08-20T16:00:00.000Z");
     expect(calls).toBe(0);
-    expect(missingVolumeDays(db, "amp", window)).toEqual([]);
-    expect(missingVolumeDays(db, "ai", window)).toEqual([]);
+    expect(await missingVolumeDays(db, "amp", window)).toEqual([]);
+    expect(await missingVolumeDays(db, "ai", window)).toEqual([]);
   } finally {
-    db.close();
+    await db.close();
     rmSync(dir, { recursive: true, force: true });
   }
 });
 
 test("refreshHomepageData skips Snowflake when the window is already cached", async () => {
-  const { dir, db } = tmpDb();
+  const { dir, db } = await tmpDb();
   try {
     const window = { start: "2026-08-17", end: "2026-08-18" };
     const data: DashboardData = {
@@ -194,9 +194,9 @@ test("refreshHomepageData skips Snowflake when the window is already cached", as
         },
       ],
     };
-    markVolumeDaysFetched(db, "amp", ["2026-08-17", "2026-08-18"], "2026-08-20T00:00:00.000Z");
-    markVolumeDaysFetched(db, "ai", ["2026-08-17", "2026-08-18"], "2026-08-20T00:00:00.000Z");
-    putVolumeDaily(db, [
+    await markVolumeDaysFetched(db, "amp", ["2026-08-17", "2026-08-18"], "2026-08-20T00:00:00.000Z");
+    await markVolumeDaysFetched(db, "ai", ["2026-08-17", "2026-08-18"], "2026-08-20T00:00:00.000Z");
+    await putVolumeDaily(db, [
       {
         source: "amp",
         repo: "wdesk_sdk",
@@ -231,7 +231,7 @@ test("refreshHomepageData skips Snowflake when the window is already cached", as
     expect(out.repos[0]!.events[0]!.ai30).toBe(6);
     expect(out.repos[0]!.volume30).toBe(4);
   } finally {
-    db.close();
+    await db.close();
     rmSync(dir, { recursive: true, force: true });
   }
 });
@@ -292,7 +292,7 @@ test("refreshHomepageData volume SQL is bounded to mapped names and identities",
     statements.push(JSON.parse(String(init?.body)).statement as string);
     return Response.json({ data: [] });
   };
-  const { dir, db } = tmpDb();
+  const { dir, db } = await tmpDb();
   try {
     await refreshHomepageData({
       db,
@@ -311,7 +311,7 @@ test("refreshHomepageData volume SQL is bounded to mapped names and identities",
     expect(aiDaily).toContain("IN ('2026-08-17','2026-08-18')");
     expect(statements.length).toBe(2);
   } finally {
-    db.close();
+    await db.close();
     rmSync(dir, { recursive: true, force: true });
   }
 });
@@ -365,7 +365,7 @@ test("refreshHomepageData attaches a 30-day daily series at the matching date in
     return Response.json({ data: rows });
   };
 
-  const { dir, db } = tmpDb();
+  const { dir, db } = await tmpDb();
   try {
     const out = await refreshHomepageData({
       db,
@@ -382,13 +382,13 @@ test("refreshHomepageData attaches a 30-day daily series at the matching date in
     expect(refreshed.aiSeries30).toHaveLength(30);
     expect(refreshed.aiSeries30?.[15]).toBe(9);
   } finally {
-    db.close();
+    await db.close();
     rmSync(dir, { recursive: true, force: true });
   }
 });
 
 test("refreshHomepageData reports progress and fetches one day batch at a time", async () => {
-  const { dir, db } = tmpDb();
+  const { dir, db } = await tmpDb();
   try {
     const data: DashboardData = {
       provenance: "t",
@@ -419,7 +419,7 @@ test("refreshHomepageData reports progress and fetches one day batch at a time",
         },
       ],
     };
-    markVolumeDaysFetched(db, "ai", ["2026-08-17", "2026-08-18"], "2026-08-20T00:00:00.000Z");
+    await markVolumeDaysFetched(db, "ai", ["2026-08-17", "2026-08-18"], "2026-08-20T00:00:00.000Z");
     const seen: string[] = [];
     let calls = 0;
     await refreshHomepageData({
@@ -432,20 +432,22 @@ test("refreshHomepageData reports progress and fetches one day batch at a time",
         calls += 1;
         return Response.json({ data: [] });
       },
-      onProgress: (progress) => seen.push(`${progress.completed}/${progress.total} ${progress.message}`),
+      onProgress: (progress) => {
+        seen.push(`${progress.completed}/${progress.total} ${progress.message}`);
+      },
       now: () => new Date("2026-08-20T16:00:00Z"),
     });
     expect(calls).toBe(2);
     expect(seen).toContain("0/2 Amplitude · 2026-08-17");
     expect(seen).toContain("2/2 Amplitude · 2026-08-18");
   } finally {
-    db.close();
+    await db.close();
     rmSync(dir, { recursive: true, force: true });
   }
 });
 
 test("refreshHomepageData does not mark days fetched when Snowflake fails", async () => {
-  const { dir, db } = tmpDb();
+  const { dir, db } = await tmpDb();
   try {
     const data: DashboardData = {
       provenance: "t",
@@ -489,10 +491,10 @@ test("refreshHomepageData does not mark days fetched when Snowflake fails", asyn
         now: () => new Date("2026-08-20T16:00:00Z"),
       }),
     ).rejects.toThrow();
-    expect(missingVolumeDays(db, "amp", window)).toEqual(["2026-08-17", "2026-08-18"]);
-    expect(missingVolumeDays(db, "ai", window)).toEqual(["2026-08-17", "2026-08-18"]);
+    expect(await missingVolumeDays(db, "amp", window)).toEqual(["2026-08-17", "2026-08-18"]);
+    expect(await missingVolumeDays(db, "ai", window)).toEqual(["2026-08-17", "2026-08-18"]);
   } finally {
-    db.close();
+    await db.close();
     rmSync(dir, { recursive: true, force: true });
   }
 });

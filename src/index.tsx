@@ -12,8 +12,7 @@ import { homepageRoutes } from "@/api/homepage";
 import { ensureCatalogSchema, importSeedIfEmpty, loadSeedFromPg } from "@/lib/catalogDb";
 import { setCatalogLoader } from "@/lib/catalogSource";
 import { seedJsonUrl } from "@/lib/dataPath";
-import { openAppDatabase, sqlitePathFromEnv } from "@/lib/db";
-import { bucketConfigFromEnv, restoreIfMissing, s3Store, startDbSync } from "@/lib/dbSync";
+import { ensureAppSchema, openAppDatabase, sqlitePathFromEnv, type Db } from "@/lib/db";
 import { resumeHomepageRefresh } from "@/lib/homepageJob";
 import { openPg, pgConfigFromEnv } from "@/lib/pg";
 import type { SeedData } from "@/lib/seed";
@@ -23,47 +22,29 @@ import { distHandler, useDist } from "@/lib/staticDist";
 // Production serves the prebuilt, base-path-aware bundle from dist/; dev bundles index.html on the fly.
 const index = useDist() ? distHandler() : (await import("./index.html")).default;
 
-const sqlitePath = sqlitePathFromEnv();
-const bucketConfig = bucketConfigFromEnv();
-const store = bucketConfig ? s3Store(bucketConfig) : null;
-if (store && bucketConfig) {
-  try {
-    if (await restoreIfMissing(sqlitePath, store, bucketConfig.key)) {
-      console.log(`Restored ${sqlitePath} from bucket ${bucketConfig.bucket}`);
-    }
-  } catch (err) {
-    console.error("[dbSync] restore failed, starting with an empty database:", err);
-  }
-}
-
-const db = openAppDatabase(sqlitePath);
-const dbSync =
-  store && bucketConfig ? startDbSync({ db, sqlitePath, store, key: bucketConfig.key }) : null;
-if (dbSync) {
-  process.on("SIGTERM", () => {
-    void dbSync.syncNow().finally(() => process.exit(0));
-  });
-}
-
-// The catalog (repos, events, stakeholders, approvals) lives in Postgres when the platform provides it.
-// Without it the app serves the bundled seed.json read-only. The first start imports seed.json.
+// Postgres (the platform's RDS) holds the catalog and the volume cache. Without it the app serves the
+// bundled seed.json read-only and keeps its cache in a local SQLite file.
+let db: Db | null = null;
 let catalogSql: Bun.SQL | null = null;
 const pgConfig = pgConfigFromEnv();
 if (pgConfig) {
   try {
     const pg = openPg(pgConfig);
     await ensureCatalogSchema(pg);
+    await ensureAppSchema(pg);
     if (await importSeedIfEmpty(pg, (await Bun.file(seedJsonUrl).json()) as SeedData)) {
       console.log("[catalog] Imported seed.json into Postgres");
     }
     setCatalogLoader(() => loadSeedFromPg(pg));
     catalogSql = pg;
+    db = pg;
   } catch (err) {
-    console.error("[catalog] Postgres unavailable, serving seed.json read-only:", err);
+    console.error("[db] Postgres unavailable, using seed.json read-only and a local SQLite cache:", err);
   }
 }
+if (!db) db = await openAppDatabase(sqlitePathFromEnv());
 
-resumeHomepageRefresh({ db });
+void resumeHomepageRefresh({ db });
 
 const server = serve({
   port: listenPort(),

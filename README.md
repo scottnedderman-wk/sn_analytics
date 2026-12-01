@@ -20,8 +20,10 @@ bun start
 
 ## Local database
 
-The catalog (repos, events, stakeholders, approvals) lives in Postgres. Without a database the app
-falls back to `data/seed.json` and is read-only: no add/edit/remove icons for stakeholders.
+Postgres holds the catalog (repos, events, stakeholders, approvals) and the Snowflake volume cache.
+Without a database the app keeps its cache in a local SQLite file (`SQLITE_PATH`, default
+`data/app.sqlite`) and serves `data/seed.json` read-only: no add/edit/remove icons for stakeholders.
+Both databases go through `Bun.SQL`, so the queries are the same.
 
 ```bash
 createdb -h localhost sn_db   # any local Postgres; or use Docker, see below

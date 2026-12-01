@@ -1,4 +1,4 @@
-import type { Database } from "bun:sqlite";
+import type { Db } from "@/lib/db";
 import { cachedAnalysisEventNames } from "@/lib/eventAnalysisCache";
 import { cachedExampleEventNames } from "@/lib/eventExampleCache";
 import { parseDayWindow, type DayWindow } from "@/lib/volumeWindow";
@@ -11,17 +11,17 @@ function decodeRouteParam(value: string): string {
   }
 }
 
-export function cachedEventsResponse(db: Database, repo: string, window: DayWindow) {
+export async function cachedEventsResponse(db: Db, repo: string, window: DayWindow) {
   return {
-    analyses: cachedAnalysisEventNames(db, repo, window),
-    examples: cachedExampleEventNames(db, repo, window),
+    analyses: await cachedAnalysisEventNames(db, repo, window),
+    examples: await cachedExampleEventNames(db, repo, window),
   };
 }
 
-export function eventCacheRoutes(db: Database) {
+export function eventCacheRoutes(db: Db) {
   return {
     "/api/repos/:repo/cached-events": {
-      GET(req: Request & { params: { repo: string } }) {
+      async GET(req: Request & { params: { repo: string } }) {
         const url = new URL(req.url);
         let window;
         try {
@@ -33,7 +33,7 @@ export function eventCacheRoutes(db: Database) {
           const message = err instanceof Error ? err.message : String(err);
           return Response.json({ error: message }, { status: 400 });
         }
-        return Response.json(cachedEventsResponse(db, decodeRouteParam(req.params.repo), window));
+        return Response.json(await cachedEventsResponse(db, decodeRouteParam(req.params.repo), window));
       },
     },
   };

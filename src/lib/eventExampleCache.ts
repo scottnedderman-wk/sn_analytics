@@ -1,4 +1,4 @@
-import type { Database } from "bun:sqlite";
+import type { Db } from "./db";
 import type { EventSample, EventSampleSide } from "./eventSample";
 import type { MigrationEvent } from "./model";
 import type { DayWindow } from "./volumeWindow";
@@ -22,42 +22,38 @@ function parseSide(json: string | null): EventSampleSide | null | undefined {
   return side as EventSampleSide;
 }
 
-export function putEventExample(
-  db: Database,
+export async function putEventExample(
+  db: Db,
   repo: string,
   eventName: string,
   day: string,
   sample: EventSample,
   fetchedAt: string,
-): void {
-  db.run(
-    `INSERT INTO event_examples (repo, event_name, day, paired, amp_json, ai_json, fetched_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?)
-     ON CONFLICT(repo, event_name, day) DO UPDATE SET
-       paired = excluded.paired,
-       amp_json = excluded.amp_json,
-       ai_json = excluded.ai_json,
-       fetched_at = excluded.fetched_at`,
-    [repo, eventName, day, sample.paired ? 1 : 0, sideJson(sample.amp), sideJson(sample.ai), fetchedAt],
-  );
+): Promise<void> {
+  const paired = sample.paired ? 1 : 0;
+  const amp = sideJson(sample.amp);
+  const ai = sideJson(sample.ai);
+  await db`INSERT INTO event_examples (repo, event_name, day, paired, amp_json, ai_json, fetched_at)
+    VALUES (${repo}, ${eventName}, ${day}, ${paired}, ${amp}, ${ai}, ${fetchedAt})
+    ON CONFLICT(repo, event_name, day) DO UPDATE SET
+      paired = excluded.paired,
+      amp_json = excluded.amp_json,
+      ai_json = excluded.ai_json,
+      fetched_at = excluded.fetched_at`;
 }
 
 function sampleFromRow(row: { paired: number; amp_json: string | null; ai_json: string | null }): EventSample | null {
   const amp = parseSide(row.amp_json);
   const ai = parseSide(row.ai_json);
   if (amp === undefined || ai === undefined) return null;
-  return { paired: row.paired === 1, amp, ai };
+  return { paired: Number(row.paired) === 1, amp, ai };
 }
 
-export function cachedExampleEventNames(db: Database, repo: string, window: DayWindow): string[] {
-  const rows = db
-    .query(
-      `SELECT event_name, paired, amp_json, ai_json
-       FROM event_examples
-       WHERE repo = ? AND day >= ? AND day <= ?
-       ORDER BY day DESC`,
-    )
-    .all(repo, window.start, window.end) as {
+export async function cachedExampleEventNames(db: Db, repo: string, window: DayWindow): Promise<string[]> {
+  const rows = (await db`SELECT event_name, paired, amp_json, ai_json
+    FROM event_examples
+    WHERE repo = ${repo} AND day >= ${window.start} AND day <= ${window.end}
+    ORDER BY day DESC`) as {
     event_name: string;
     paired: number;
     amp_json: string | null;
@@ -74,40 +70,34 @@ export function cachedExampleEventNames(db: Database, repo: string, window: DayW
   return names.sort((a, b) => a.localeCompare(b));
 }
 
-export function findEventExample(
-  db: Database,
+export async function findEventExample(
+  db: Db,
   repo: string,
   eventName: string,
   window: DayWindow,
-): EventSample | null {
-  const row = db
-    .query(
-      `SELECT paired, amp_json, ai_json
-       FROM event_examples
-       WHERE repo = ? AND event_name = ? AND day >= ? AND day <= ?
-       ORDER BY day DESC
-       LIMIT 1`,
-    )
-    .get(repo, eventName, window.start, window.end) as
-    | { paired: number; amp_json: string | null; ai_json: string | null }
-    | null;
+): Promise<EventSample | null> {
+  const [row] = (await db`SELECT paired, amp_json, ai_json
+    FROM event_examples
+    WHERE repo = ${repo} AND event_name = ${eventName} AND day >= ${window.start} AND day <= ${window.end}
+    ORDER BY day DESC
+    LIMIT 1`) as { paired: number; amp_json: string | null; ai_json: string | null }[];
   if (!row) return null;
   return sampleFromRow(row);
 }
 
 export async function loadCachedEventSample(
-  db: Database,
+  db: Db,
   repo: string,
   event: MigrationEvent,
   window: DayWindow,
   load: () => Promise<EventSample>,
   now: () => string = () => new Date().toISOString(),
 ): Promise<EventSample> {
-  const cached = findEventExample(db, repo, event.name, window);
+  const cached = await findEventExample(db, repo, event.name, window);
   if (cached) return cached;
   const sample = await load();
   if (sample.amp || sample.ai) {
-    putEventExample(db, repo, event.name, exampleDay(sample, window.end), sample, now());
+    await putEventExample(db, repo, event.name, exampleDay(sample, window.end), sample, now());
   }
   return sample;
 }

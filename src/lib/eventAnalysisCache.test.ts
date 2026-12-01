@@ -19,7 +19,7 @@ const analysis: EventAnalysis = {
 
 test("a saved analysis is reused for any window that contains its day", async () => {
   const dir = mkdtempSync(join(tmpdir(), "sn-analytics-"));
-  const db = openAppDatabase(join(dir, "app.sqlite"));
+  const db = await openAppDatabase(join(dir, "app.sqlite"));
   try {
     let calls = 0;
     const load = async () => {
@@ -34,22 +34,22 @@ test("a saved analysis is reused for any window that contains its day", async ()
     expect(calls).toBe(1);
     await loadCachedEventAnalysis(db, "w_outline", "Remove Node", { start: "2026-08-17", end: "2026-08-19" }, load);
     expect(calls).toBe(2);
-    expect(cachedAnalysisEventNames(db, "w_outline", { start: "2026-08-17", end: "2026-08-20" })).toEqual(["Remove Node"]);
-    expect(cachedAnalysisEventNames(db, "w_outline", { start: "2026-08-17", end: "2026-08-19" })).toEqual([]);
+    expect(await cachedAnalysisEventNames(db, "w_outline", { start: "2026-08-17", end: "2026-08-20" })).toEqual(["Remove Node"]);
+    expect(await cachedAnalysisEventNames(db, "w_outline", { start: "2026-08-17", end: "2026-08-19" })).toEqual([]);
   } finally {
-    db.close();
+    await db.close();
     rmSync(dir, { recursive: true, force: true });
   }
 });
 
-test("a cached analysis without sections is not listed", () => {
+test("a cached analysis without sections is not listed", async () => {
   const dir = mkdtempSync(join(tmpdir(), "sn-analytics-"));
-  const db = openAppDatabase(join(dir, "app.sqlite"));
+  const db = await openAppDatabase(join(dir, "app.sqlite"));
   try {
-    putEventAnalysis(db, "w_outline", "Remove Node", { ...analysis, sections: undefined as unknown as EventAnalysis["sections"] }, "2026-08-21T00:00:00.000Z");
-    expect(cachedAnalysisEventNames(db, "w_outline", { start: "2026-08-17", end: "2026-08-20" })).toEqual([]);
+    await putEventAnalysis(db, "w_outline", "Remove Node", { ...analysis, sections: undefined as unknown as EventAnalysis["sections"] }, "2026-08-21T00:00:00.000Z");
+    expect(await cachedAnalysisEventNames(db, "w_outline", { start: "2026-08-17", end: "2026-08-20" })).toEqual([]);
   } finally {
-    db.close();
+    await db.close();
     rmSync(dir, { recursive: true, force: true });
   }
 });

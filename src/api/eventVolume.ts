@@ -1,4 +1,4 @@
-import type { Database } from "bun:sqlite";
+import type { Db } from "@/lib/db";
 import { listEventVolumeDaily, listRepoVolumeDaily } from "@/lib/eventVolumeCache";
 import { parseDayWindow, type DayWindow } from "@/lib/volumeWindow";
 
@@ -10,14 +10,14 @@ function decodeRouteParam(value: string): string {
   }
 }
 
-export function eventVolumeGetResponse(
-  db: Database,
+export async function eventVolumeGetResponse(
+  db: Db,
   repo: string,
   eventName: string,
   window: DayWindow,
 ) {
   return {
-    rows: listEventVolumeDaily(db, repo, eventName, window).map((row) => ({
+    rows: (await listEventVolumeDaily(db, repo, eventName, window)).map((row) => ({
       source: row.source,
       day: row.day,
       count: row.count,
@@ -25,9 +25,9 @@ export function eventVolumeGetResponse(
   };
 }
 
-export function repoVolumeGetResponse(db: Database, repo: string, window: DayWindow) {
+export async function repoVolumeGetResponse(db: Db, repo: string, window: DayWindow) {
   return {
-    rows: listRepoVolumeDaily(db, repo, window).map((row) => ({
+    rows: (await listRepoVolumeDaily(db, repo, window)).map((row) => ({
       eventName: row.eventName,
       source: row.source,
       day: row.day,
@@ -36,10 +36,10 @@ export function repoVolumeGetResponse(db: Database, repo: string, window: DayWin
   };
 }
 
-export function eventVolumeRoutes(db: Database) {
+export function eventVolumeRoutes(db: Db) {
   return {
     "/api/repos/:repo/volume": {
-      GET(req: Request & { params: { repo: string } }) {
+      async GET(req: Request & { params: { repo: string } }) {
         const url = new URL(req.url);
         let window;
         try {
@@ -51,11 +51,11 @@ export function eventVolumeRoutes(db: Database) {
           const message = err instanceof Error ? err.message : String(err);
           return Response.json({ error: message }, { status: 400 });
         }
-        return Response.json(repoVolumeGetResponse(db, decodeRouteParam(req.params.repo), window));
+        return Response.json(await repoVolumeGetResponse(db, decodeRouteParam(req.params.repo), window));
       },
     },
     "/api/repos/:repo/events/:eventName/volume": {
-      GET(req: Request & { params: { repo: string; eventName: string } }) {
+      async GET(req: Request & { params: { repo: string; eventName: string } }) {
         const url = new URL(req.url);
         let window;
         try {
@@ -68,7 +68,7 @@ export function eventVolumeRoutes(db: Database) {
           return Response.json({ error: message }, { status: 400 });
         }
         return Response.json(
-          eventVolumeGetResponse(db, decodeRouteParam(req.params.repo), decodeRouteParam(req.params.eventName), window),
+          await eventVolumeGetResponse(db, decodeRouteParam(req.params.repo), decodeRouteParam(req.params.eventName), window),
         );
       },
     },

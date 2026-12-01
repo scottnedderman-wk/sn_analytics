@@ -1,4 +1,4 @@
-import type { Database } from "bun:sqlite";
+import type { Db } from "./db";
 import {
   closedDayWindow,
   compareRowFromCache,
@@ -172,7 +172,7 @@ function errorMessage(err: unknown): string {
 export async function refreshEventCompare(
   repo: string,
   eventName: string,
-  db: Database,
+  db: Db,
   creds: SnowflakeCreds,
   deps?: RefreshDeps,
 ): Promise<CompareRow> {
@@ -183,7 +183,7 @@ export async function refreshEventCompare(
   const clock = deps?.now ?? (() => new Date());
   const now = clock();
   const window = closedDayWindow(now);
-  const existing = getCompareCache(db, repo, eventName);
+  const existing = await getCompareCache(db, repo, eventName);
   const ampExec = execDeps(deps);
   const aiExec = execDeps(deps, AI_STATEMENT_SESSION);
 
@@ -228,7 +228,7 @@ export async function refreshEventCompare(
     ? now.toISOString()
     : (existing?.refreshedAt ?? null);
 
-  putCompareCache(db, {
+  await putCompareCache(db, {
     repo,
     eventName,
     snapshot,
@@ -241,7 +241,7 @@ export async function refreshEventCompare(
 
 export async function refreshRepoCompares(
   repo: string,
-  db: Database,
+  db: Db,
   creds: SnowflakeCreds,
   deps?: RefreshDeps,
 ): Promise<CompareRow[]> {

@@ -1,4 +1,4 @@
-import type { Database } from "bun:sqlite";
+import type { Db } from "@/lib/db";
 import { analysisDay, loadEventAnalysis } from "@/lib/eventAnalysis";
 import { loadCachedEventAnalysis } from "@/lib/eventAnalysisCache";
 import { listEventVolumeDaily } from "@/lib/eventVolumeCache";
@@ -15,7 +15,7 @@ function decodeRouteParam(value: string): string {
   }
 }
 
-export function eventAnalysisRoutes(db: Database) {
+export function eventAnalysisRoutes(db: Db) {
   return {
     "/api/repos/:repo/events/:eventName/analysis": {
       async GET(req: Request & { params: { repo: string; eventName: string } }) {
@@ -34,7 +34,7 @@ export function eventAnalysisRoutes(db: Database) {
         const eventName = decodeRouteParam(req.params.eventName);
         const event = findSeedEvent(await readDashboardFile(), repo, eventName);
         if (!event) return Response.json({ error: "Unknown event" }, { status: 404 });
-        const rows = listEventVolumeDaily(db, repo, event.name, window);
+        const rows = await listEventVolumeDaily(db, repo, event.name, window);
         const day = analysisDay(
           event,
           window,

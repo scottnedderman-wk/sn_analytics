@@ -21,9 +21,9 @@ function jsonResponse(status: number, body: unknown): Response {
   });
 }
 
-function tmpDb() {
+async function tmpDb() {
   const dir = mkdtempSync(join(tmpdir(), "sn-analytics-"));
-  const db = openAppDatabase(join(dir, "app.sqlite"));
+  const db = await openAppDatabase(join(dir, "app.sqlite"));
   return { dir, db };
 }
 
@@ -34,7 +34,7 @@ function requestBody(init?: RequestInit): { statement: string; warehouse: string
   return JSON.parse(String(init?.body)) as { statement: string; warehouse: string };
 }
 
-test("ampVolumeSql groups GEL counts by event_date", () => {
+test("ampVolumeSql groups GEL counts by event_date", async () => {
   const sql = ampVolumeSql(GEL_CONTRACT, window);
   expect(sql).toContain("source_event_type = 'General Experience Loading'");
   expect(sql).toContain("environment IN ('us','eu','apac')");
@@ -44,7 +44,7 @@ test("ampVolumeSql groups GEL counts by event_date", () => {
   expect(sql).toContain("event_date");
 });
 
-test("aiVolumeSql uses ADMIN.USER_ANALYTIC and dimensions timestamp", () => {
+test("aiVolumeSql uses ADMIN.USER_ANALYTIC and dimensions timestamp", async () => {
   const sql = aiVolumeSql(GEL_CONTRACT, window);
   expect(sql).toContain("SILVER_PROD.ADMIN.USER_ANALYTIC");
   expect(sql).toContain("category = 'general'");
@@ -55,7 +55,7 @@ test("aiVolumeSql uses ADMIN.USER_ANALYTIC and dimensions timestamp", () => {
   expect(sql).toContain("GROUP BY 1");
 });
 
-test("aiVolumeSql filters named shell events by dimensions:event", () => {
+test("aiVolumeSql filters named shell events by dimensions:event", async () => {
   const c = contractFor("About Workiva")!;
   const sql = aiVolumeSql(c, window);
   expect(sql).toContain("category = 'shell'");
@@ -64,7 +64,7 @@ test("aiVolumeSql filters named shell events by dimensions:event", () => {
   expect(sql).not.toContain("NOT IN");
 });
 
-test("aiVolumeSql for Shell Generic Analytic excludes named events", () => {
+test("aiVolumeSql for Shell Generic Analytic excludes named events", async () => {
   const c = contractFor("Shell Generic Analytic")!;
   const sql = aiVolumeSql(c, window);
   expect(sql).toContain("category = 'shell'");
@@ -74,7 +74,7 @@ test("aiVolumeSql for Shell Generic Analytic excludes named events", () => {
   expect(sql).not.toContain("dimensions:event::VARCHAR = '");
 });
 
-test("fill SQL counts contracted columns including page fields", () => {
+test("fill SQL counts contracted columns including page fields", async () => {
   expect(ampFillSql(GEL_CONTRACT, window)).toContain("COUNT(page_url)");
   expect(ampFillSql(GEL_CONTRACT, window)).toContain("COUNT(page_domain)");
   expect(aiFillSql(GEL_CONTRACT, window)).toContain("COUNT(dimensions:user_resource_id)");
@@ -83,7 +83,7 @@ test("fill SQL counts contracted columns including page fields", () => {
 });
 
 test("refresh keeps Amplitude data when App Intel returns 408", async () => {
-  const { dir, db } = tmpDb();
+  const { dir, db } = await tmpDb();
   try {
     let calls = 0;
     const fetchImpl: FetchImpl = async () => {
@@ -111,13 +111,13 @@ test("refresh keeps Amplitude data when App Intel returns 408", async () => {
     expect(row.parts.volume).toBeNull();
     expect(row.parts.present).toBe(100);
   } finally {
-    db.close();
+    await db.close();
     rmSync(dir, { recursive: true, force: true });
   }
 });
 
 test("refresh scores volume on overlap days and uses the App Intel warehouse", async () => {
-  const { dir, db } = tmpDb();
+  const { dir, db } = await tmpDb();
   try {
     const warehouses: string[] = [];
     let calls = 0;
@@ -159,13 +159,13 @@ test("refresh scores volume on overlap days and uses the App Intel warehouse", a
       amp: 50,
     });
   } finally {
-    db.close();
+    await db.close();
     rmSync(dir, { recursive: true, force: true });
   }
 });
 
 test("refreshEventCompare rejects a contract that belongs to another repo", async () => {
-  const { dir, db } = tmpDb();
+  const { dir, db } = await tmpDb();
   try {
     await expect(
       refreshEventCompare("w_outline", "General Experience Loading", db, { pat: "tok" }, {
@@ -174,13 +174,13 @@ test("refreshEventCompare rejects a contract that belongs to another repo", asyn
       }),
     ).rejects.toThrow("General Experience Loading does not belong to w_outline");
   } finally {
-    db.close();
+    await db.close();
     rmSync(dir, { recursive: true, force: true });
   }
 });
 
 test("refreshRepoCompares returns empty for repos without contracts", async () => {
-  const { dir, db } = tmpDb();
+  const { dir, db } = await tmpDb();
   try {
     let called = false;
     const fetchImpl: FetchImpl = async () => {
@@ -194,7 +194,7 @@ test("refreshRepoCompares returns empty for repos without contracts", async () =
     expect(rows).toEqual([]);
     expect(called).toBe(false);
   } finally {
-    db.close();
+    await db.close();
     rmSync(dir, { recursive: true, force: true });
   }
 });

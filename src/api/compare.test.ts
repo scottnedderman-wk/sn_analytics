@@ -8,16 +8,16 @@ import { pendingSnapshot, putCompareCache } from "@/lib/eventCompareCache";
 import type { FetchImpl } from "@/lib/snowflakeEvents";
 import { compareGetResponse, compareRoutes, decodeRouteParam } from "./compare";
 
-function tmpDb() {
+async function tmpDb() {
   const dir = mkdtempSync(join(tmpdir(), "sn-analytics-"));
-  const db = openAppDatabase(join(dir, "app.sqlite"));
+  const db = await openAppDatabase(join(dir, "app.sqlite"));
   return { dir, db };
 }
 
 const window = { start: "2026-08-19", end: "2026-08-25" };
 
-test("compareGetResponse returns cached rows for repo only", () => {
-  const { dir, db } = tmpDb();
+test("compareGetResponse returns cached rows for repo only", async () => {
+  const { dir, db } = await tmpDb();
   try {
     const snap: CompareSnapshot = {
       version: 1,
@@ -25,7 +25,7 @@ test("compareGetResponse returns cached rows for repo only", () => {
       volume: { ai: null, amp: 12 },
       fields: pendingSnapshot(GEL_CONTRACT, window).fields,
     };
-    putCompareCache(db, {
+    await putCompareCache(db, {
       repo: "wdesk_sdk",
       eventName: GEL_CONTRACT.eventName,
       snapshot: snap,
@@ -33,24 +33,24 @@ test("compareGetResponse returns cached rows for repo only", () => {
       lastError: null,
     });
 
-    expect(compareGetResponse(db, "wdesk_sdk").rows[0]!.eventName).toBe(
+    expect((await compareGetResponse(db, "wdesk_sdk")).rows[0]!.eventName).toBe(
       GEL_CONTRACT.eventName,
     );
-    expect(compareGetResponse(db, "w_outline").rows).toEqual([]);
+    expect((await compareGetResponse(db, "w_outline")).rows).toEqual([]);
   } finally {
-    db.close();
+    await db.close();
     rmSync(dir, { recursive: true, force: true });
   }
 });
 
-test("decodeRouteParam is safe for already-decoded values and stray %", () => {
+test("decodeRouteParam is safe for already-decoded values and stray %", async () => {
   expect(decodeRouteParam("General%20Experience%20Loading")).toBe("General Experience Loading");
   expect(decodeRouteParam("General Experience Loading")).toBe("General Experience Loading");
   expect(decodeRouteParam("100%")).toBe("100%");
 });
 
 test("per-event refresh handler rejects wrong repo and accepts GEL at the guard", async () => {
-  const { dir, db } = tmpDb();
+  const { dir, db } = await tmpDb();
   try {
     const fetchImpl: FetchImpl = async () => {
       throw new Error("no network");
@@ -72,7 +72,7 @@ test("per-event refresh handler rejects wrong repo and accepts GEL at the guard"
     expect(body.error).toBeUndefined();
     expect(body.rows[0]!.eventName).toBe(GEL_CONTRACT.eventName);
   } finally {
-    db.close();
+    await db.close();
     rmSync(dir, { recursive: true, force: true });
   }
 });

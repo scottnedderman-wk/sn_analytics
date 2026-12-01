@@ -1,4 +1,4 @@
-import type { Database } from "bun:sqlite";
+import type { Db } from "./db";
 
 export const GITHUB_ORG = "Workiva";
 export const TOP_CONTRIBUTOR_COUNT = 3;
@@ -88,39 +88,23 @@ export function githubTokenFromEnv(env: {
   return token || null;
 }
 
-export function saveRepoContributors(
-  db: Database,
+export async function saveRepoContributors(
+  db: Db,
   repo: string,
   rows: RepoContributor[],
-): void {
-  const del = db.query("DELETE FROM repo_contributor WHERE repo = ?");
-  const ins = db.query(
-    "INSERT INTO repo_contributor (repo, rank, login, name, contributions, fetched_at) VALUES (?, ?, ?, ?, ?, ?)",
-  );
-  db.transaction(() => {
-    del.run(repo);
+): Promise<void> {
+  await db.begin(async (tx) => {
+    await tx`DELETE FROM repo_contributor WHERE repo = ${repo}`;
     for (const row of rows) {
-      ins.run(
-        row.repo,
-        row.rank,
-        row.login,
-        row.name,
-        row.contributions,
-        row.fetchedAt,
-      );
+      await tx`INSERT INTO repo_contributor (repo, rank, login, name, contributions, fetched_at)
+        VALUES (${row.repo}, ${row.rank}, ${row.login}, ${row.name}, ${row.contributions}, ${row.fetchedAt})`;
     }
-  })();
+  });
 }
 
-export function listRepoContributors(
-  db: Database,
-  repo: string,
-): RepoContributor[] {
-  const rows = db
-    .query(
-      "SELECT repo, rank, login, name, contributions, fetched_at FROM repo_contributor WHERE repo = ? ORDER BY rank",
-    )
-    .all(repo) as Array<{
+export async function listRepoContributors(db: Db, repo: string): Promise<RepoContributor[]> {
+  const rows = (await db`SELECT repo, rank, login, name, contributions, fetched_at
+    FROM repo_contributor WHERE repo = ${repo} ORDER BY rank`) as Array<{
     repo: string;
     rank: number;
     login: string;
@@ -131,10 +115,10 @@ export function listRepoContributors(
   return rows
     .map((row) => ({
       repo: row.repo,
-      rank: row.rank,
+      rank: Number(row.rank),
       login: row.login,
       name: row.name,
-      contributions: row.contributions,
+      contributions: Number(row.contributions),
       fetchedAt: row.fetched_at,
     }))
     .filter((row) => !isExcludedContributor(row.login, row.name));

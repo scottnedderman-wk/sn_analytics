@@ -2,7 +2,7 @@ version: 2
 services:
   sn-analytics:
     # Built from ./Dockerfile via `wk build`
-    replicas: 1 # SQLite is a single-writer file; do not scale out
+    replicas: 1 # the homepage refresh job runs in-process; do not scale out
     ports:
       - name: http
         from: 3000

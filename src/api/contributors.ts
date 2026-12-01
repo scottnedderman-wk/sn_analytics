@@ -1,4 +1,4 @@
-import type { Database } from "bun:sqlite";
+import type { Db } from "@/lib/db";
 import { listRepoContributors } from "@/lib/repoContributors";
 
 function decodeRouteParam(value: string): string {
@@ -9,15 +9,15 @@ function decodeRouteParam(value: string): string {
   }
 }
 
-export function contributorsGetResponse(db: Database, repo: string) {
-  return { contributors: listRepoContributors(db, repo) };
+export async function contributorsGetResponse(db: Db, repo: string) {
+  return { contributors: await listRepoContributors(db, repo) };
 }
 
-export function contributorsRoutes(db: Database) {
+export function contributorsRoutes(db: Db) {
   return {
     "/api/repos/:repo/contributors": {
-      GET(req: { params: { repo: string } }) {
-        return Response.json(contributorsGetResponse(db, decodeRouteParam(req.params.repo)));
+      async GET(req: { params: { repo: string } }) {
+        return Response.json(await contributorsGetResponse(db, decodeRouteParam(req.params.repo)));
       },
     },
   };

@@ -1,4 +1,4 @@
-import type { Database } from "bun:sqlite";
+import type { Db } from "@/lib/db";
 import { compareRowFromCache, type CompareRow } from "@/lib/eventCompare";
 import { listCompareCache } from "@/lib/eventCompareCache";
 import { refreshEventCompare, refreshRepoCompares, type RefreshDeps } from "@/lib/eventCompareRefresh";
@@ -16,15 +16,15 @@ export function decodeRouteParam(value: string): string {
   }
 }
 
-export function compareGetResponse(db: Database, repo: string): { rows: CompareRow[] } {
-  const rows = listCompareCache(db, repo).map((c) =>
+export async function compareGetResponse(db: Db, repo: string): Promise<{ rows: CompareRow[] }> {
+  const rows = (await listCompareCache(db, repo)).map((c) =>
     compareRowFromCache(c.eventName, c.snapshot, c.refreshedAt, c.lastError),
   );
   return { rows };
 }
 
 export async function compareRefreshEvent(
-  db: Database,
+  db: Db,
   repo: string,
   eventName: string,
   deps?: CompareRouteDeps,
@@ -35,7 +35,7 @@ export async function compareRefreshEvent(
 }
 
 export async function compareRefreshRepo(
-  db: Database,
+  db: Db,
   repo: string,
   deps?: CompareRouteDeps,
 ): Promise<{ rows: CompareRow[] }> {
@@ -49,11 +49,11 @@ function jsonError(err: unknown, status = 500): Response {
   return Response.json({ error: message }, { status });
 }
 
-export function compareRoutes(db: Database, deps?: CompareRouteDeps) {
+export function compareRoutes(db: Db, deps?: CompareRouteDeps) {
   return {
     "/api/compare/:repo": {
-      GET(req: { params: { repo: string } }) {
-        return Response.json(compareGetResponse(db, decodeRouteParam(req.params.repo)));
+      async GET(req: { params: { repo: string } }) {
+        return Response.json(await compareGetResponse(db, decodeRouteParam(req.params.repo)));
       },
     },
     "/api/compare/:repo/refresh": {

@@ -4,6 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import {
   DEFAULT_SQLITE_PATH,
+  ensureAppSchema,
   openAppDatabase,
   shouldCreateParentDir,
   sqlitePathFromEnv,
@@ -14,9 +15,7 @@ test("sqlitePathFromEnv defaults to ./data/app.sqlite", () => {
 });
 
 test("sqlitePathFromEnv reads SQLITE_PATH", () => {
-  expect(sqlitePathFromEnv({ SQLITE_PATH: "/data/app.sqlite" })).toBe(
-    "/data/app.sqlite",
-  );
+  expect(sqlitePathFromEnv({ SQLITE_PATH: "/data/app.sqlite" })).toBe("/data/app.sqlite");
 });
 
 test("shouldCreateParentDir is false only for /data", () => {
@@ -24,95 +23,66 @@ test("shouldCreateParentDir is false only for /data", () => {
   expect(shouldCreateParentDir("./data/app.sqlite")).toBe(true);
 });
 
-test("openAppDatabase creates file and meta table", () => {
+test("openAppDatabase creates the file and every cache table", async () => {
   const dir = mkdtempSync(join(tmpdir(), "sn-analytics-"));
   const path = join(dir, "nested", "app.sqlite");
-  const db = openAppDatabase(path);
+  const db = await openAppDatabase(path);
   try {
-    const rows = db
-      .query("SELECT name FROM sqlite_master WHERE type='table' AND name='meta'")
-      .all();
-    expect(rows.length).toBe(1);
+    const rows = (await db`SELECT name FROM sqlite_master WHERE type = 'table'`) as Array<{ name: string }>;
+    const names = rows.map((row) => row.name);
+    for (const table of [
+      "meta",
+      "event_compare",
+      "event_volume_daily",
+      "event_volume_day",
+      "event_analysis",
+      "event_examples",
+      "repo_contributor",
+      "homepage_refresh_job",
+    ]) {
+      expect(names).toContain(table);
+    }
     expect(existsSync(path)).toBe(true);
   } finally {
-    db.close();
+    await db.close();
     rmSync(dir, { recursive: true, force: true });
   }
 });
 
-test("openAppDatabase creates event_volume_daily and event_volume_day tables", () => {
-  const dir = mkdtempSync(join(tmpdir(), "sn-analytics-"));
-  const path = join(dir, "app.sqlite");
-  const db = openAppDatabase(path);
+test("ensureAppSchema is safe to run repeatedly", async () => {
+  const db = await openAppDatabase(":memory:");
   try {
-    const names = db
-      .query("SELECT name FROM sqlite_master WHERE type='table' AND name IN ('event_volume_daily','event_volume_day')")
-      .all() as Array<{ name: string }>;
-    expect(names.map((row) => row.name).sort()).toEqual(["event_volume_daily", "event_volume_day"]);
-    const jobs = db
-      .query("SELECT name FROM sqlite_master WHERE type='table' AND name='homepage_refresh_job'")
-      .all();
-    expect(jobs.length).toBe(1);
+    await ensureAppSchema(db);
+    await ensureAppSchema(db);
   } finally {
-    db.close();
-    rmSync(dir, { recursive: true, force: true });
+    await db.close();
   }
 });
 
-test("openAppDatabase creates event_compare table", () => {
-  const dir = mkdtempSync(join(tmpdir(), "sn-analytics-"));
-  const path = join(dir, "app.sqlite");
-  const db = openAppDatabase(path);
-  try {
-    const rows = db
-      .query("SELECT name FROM sqlite_master WHERE type='table' AND name='event_compare'")
-      .all();
-    expect(rows.length).toBe(1);
-  } finally {
-    db.close();
-    rmSync(dir, { recursive: true, force: true });
-  }
-});
+// Needs a throwaway Postgres: TEST_DATABASE_URL=postgres://localhost/sn_db
+const url = process.env.TEST_DATABASE_URL;
+const pg = url ? test : test.skip;
 
-test("openAppDatabase creates event_analysis table", () => {
-  const dir = mkdtempSync(join(tmpdir(), "sn-analytics-"));
-  const path = join(dir, "app.sqlite");
-  const db = openAppDatabase(path);
+pg("the schema and the volume cache work on Postgres too", async () => {
+  const db = new Bun.SQL(url!);
   try {
-    const rows = db.query("SELECT name FROM sqlite_master WHERE type='table' AND name='event_analysis'").all();
-    expect(rows.length).toBe(1);
+    await db`DROP TABLE IF EXISTS meta, event_compare, event_volume_daily, event_volume_day, event_analysis,
+      event_examples, repo_contributor, homepage_refresh_job`;
+    await ensureAppSchema(db);
+    const { putVolumeDaily, listVolumeDaily, markVolumeDaysFetched, missingVolumeDays } = await import(
+      "./eventVolumeCache"
+    );
+    const window = { start: "2026-08-17", end: "2026-08-18" };
+    await putVolumeDaily(db, [{ source: "amp", repo: "r", eventName: "e", day: "2026-08-17", count: 5, fetchedAt: "t" }]);
+    await putVolumeDaily(db, [
+      { source: "amp", repo: "r", eventName: "e", day: "2026-08-17", count: 7, fetchedAt: "t2" },
+    ]);
+    expect(await listVolumeDaily(db, window)).toEqual([
+      { source: "amp", repo: "r", eventName: "e", day: "2026-08-17", count: 7, fetchedAt: "t2" },
+    ]);
+    await markVolumeDaysFetched(db, "amp", ["2026-08-17"], "t");
+    expect(await missingVolumeDays(db, "amp", window)).toEqual(["2026-08-18"]);
   } finally {
-    db.close();
-    rmSync(dir, { recursive: true, force: true });
-  }
-});
-
-test("openAppDatabase creates event_examples table", () => {
-  const dir = mkdtempSync(join(tmpdir(), "sn-analytics-"));
-  const path = join(dir, "app.sqlite");
-  const db = openAppDatabase(path);
-  try {
-    const rows = db
-      .query("SELECT name FROM sqlite_master WHERE type='table' AND name='event_examples'")
-      .all();
-    expect(rows.length).toBe(1);
-  } finally {
-    db.close();
-    rmSync(dir, { recursive: true, force: true });
-  }
-});
-
-test("openAppDatabase creates repo_contributor table", () => {
-  const dir = mkdtempSync(join(tmpdir(), "sn-analytics-"));
-  const path = join(dir, "app.sqlite");
-  const db = openAppDatabase(path);
-  try {
-    const rows = db
-      .query("SELECT name FROM sqlite_master WHERE type='table' AND name='repo_contributor'")
-      .all();
-    expect(rows.length).toBe(1);
-  } finally {
-    db.close();
-    rmSync(dir, { recursive: true, force: true });
+    await db.close();
   }
 });

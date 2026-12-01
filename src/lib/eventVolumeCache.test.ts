@@ -12,31 +12,31 @@ import {
   putVolumeDaily,
 } from "./eventVolumeCache";
 
-function tmpDb() {
+async function tmpDb() {
   const dir = mkdtempSync(join(tmpdir(), "sn-analytics-"));
-  const db = openAppDatabase(join(dir, "app.sqlite"));
+  const db = await openAppDatabase(join(dir, "app.sqlite"));
   return { dir, db };
 }
 
 const window = { start: "2026-08-17", end: "2026-08-18" };
 
-test("missingVolumeDays is the whole window until a source is marked fetched", () => {
-  const { dir, db } = tmpDb();
+test("missingVolumeDays is the whole window until a source is marked fetched", async () => {
+  const { dir, db } = await tmpDb();
   try {
-    expect(missingVolumeDays(db, "amp", window)).toEqual(["2026-08-17", "2026-08-18"]);
-    markVolumeDaysFetched(db, "amp", ["2026-08-17"], "2026-08-20T00:00:00.000Z");
-    expect(missingVolumeDays(db, "amp", window)).toEqual(["2026-08-18"]);
-    expect(missingVolumeDays(db, "ai", window)).toEqual(["2026-08-17", "2026-08-18"]);
+    expect(await missingVolumeDays(db, "amp", window)).toEqual(["2026-08-17", "2026-08-18"]);
+    await markVolumeDaysFetched(db, "amp", ["2026-08-17"], "2026-08-20T00:00:00.000Z");
+    expect(await missingVolumeDays(db, "amp", window)).toEqual(["2026-08-18"]);
+    expect(await missingVolumeDays(db, "ai", window)).toEqual(["2026-08-17", "2026-08-18"]);
   } finally {
-    db.close();
+    await db.close();
     rmSync(dir, { recursive: true, force: true });
   }
 });
 
-test("put and list volume daily rows for a window", () => {
-  const { dir, db } = tmpDb();
+test("put and list volume daily rows for a window", async () => {
+  const { dir, db } = await tmpDb();
   try {
-    putVolumeDaily(db, [
+    await putVolumeDaily(db, [
       {
         source: "amp",
         repo: "wdesk_sdk",
@@ -62,8 +62,8 @@ test("put and list volume daily rows for a window", () => {
         fetchedAt: "2026-08-20T00:00:00.000Z",
       },
     ]);
-    const rows = listVolumeDaily(db, window);
-    expect(listEventVolumeDaily(db, "wdesk_sdk", "General Experience Loading", window).map((row) => [row.source, row.day, row.count])).toEqual([
+    const rows = await listVolumeDaily(db, window);
+    expect((await listEventVolumeDaily(db, "wdesk_sdk", "General Experience Loading", window)).map((row) => [row.source, row.day, row.count])).toEqual([
       ["ai", "2026-08-17", 5],
       ["amp", "2026-08-17", 4],
     ]);
@@ -86,12 +86,12 @@ test("put and list volume daily rows for a window", () => {
       },
     ]);
   } finally {
-    db.close();
+    await db.close();
     rmSync(dir, { recursive: true, force: true });
   }
 });
 
-test("eventVolumeSeries fills every day in the window", () => {
+test("eventVolumeSeries fills every day in the window", async () => {
   const rows = [
     { source: "amp" as const, day: "2026-08-17", count: 4 },
     { source: "ai" as const, day: "2026-08-18", count: 7 },

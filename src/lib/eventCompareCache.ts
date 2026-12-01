@@ -1,4 +1,4 @@
-import type { Database } from "bun:sqlite";
+import type { Db } from "./db";
 import {
   type CompareSnapshot,
   type EventContract,
@@ -38,12 +38,9 @@ function parseSnapshot(json: string): CompareSnapshot | null {
   }
 }
 
-export function listCompareCache(db: Database, repo: string): CachedCompare[] {
-  const rows = db
-    .query(
-      "SELECT repo, event_name, snapshot_json, refreshed_at, last_error FROM event_compare WHERE repo = ?",
-    )
-    .all(repo) as Array<{
+export async function listCompareCache(db: Db, repo: string): Promise<CachedCompare[]> {
+  const rows = (await db`SELECT repo, event_name, snapshot_json, refreshed_at, last_error
+    FROM event_compare WHERE repo = ${repo}`) as Array<{
     repo: string;
     event_name: string;
     snapshot_json: string;
@@ -59,19 +56,17 @@ export function listCompareCache(db: Database, repo: string): CachedCompare[] {
   }));
 }
 
-export function getCompareCache(db: Database, repo: string, eventName: string): CachedCompare | undefined {
-  return listCompareCache(db, repo).find((r) => r.eventName === eventName);
+export async function getCompareCache(db: Db, repo: string, eventName: string): Promise<CachedCompare | undefined> {
+  return (await listCompareCache(db, repo)).find((r) => r.eventName === eventName);
 }
 
-export function putCompareCache(db: Database, row: CachedCompare): void {
+export async function putCompareCache(db: Db, row: CachedCompare): Promise<void> {
   const snapshot = row.snapshot ?? { version: 1 as const, window: { start: "", end: "" }, volume: { ai: null, amp: null }, fields: [] };
-  db.run(
-    `INSERT INTO event_compare (repo, event_name, snapshot_json, refreshed_at, last_error)
-     VALUES (?, ?, ?, ?, ?)
-     ON CONFLICT(repo, event_name) DO UPDATE SET
-       snapshot_json = excluded.snapshot_json,
-       refreshed_at = excluded.refreshed_at,
-       last_error = excluded.last_error`,
-    [row.repo, row.eventName, JSON.stringify(snapshot), row.refreshedAt, row.lastError],
-  );
+  const json = JSON.stringify(snapshot);
+  await db`INSERT INTO event_compare (repo, event_name, snapshot_json, refreshed_at, last_error)
+    VALUES (${row.repo}, ${row.eventName}, ${json}, ${row.refreshedAt}, ${row.lastError})
+    ON CONFLICT(repo, event_name) DO UPDATE SET
+      snapshot_json = excluded.snapshot_json,
+      refreshed_at = excluded.refreshed_at,
+      last_error = excluded.last_error`;
 }

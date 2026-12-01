@@ -1,5 +1,5 @@
 import { seedJsonUrl } from "../src/lib/dataPath";
-import { openAppDatabase, sqlitePathFromEnv } from "../src/lib/db";
+import { openConfiguredDatabase } from "../src/lib/db";
 import { listVolumeDaily } from "../src/lib/eventVolumeCache";
 import { applyVolumeDaily, windowEndingOn } from "../src/lib/homepageVolumes";
 import { topLiveByVolume } from "../src/lib/model";
@@ -13,14 +13,14 @@ const htmlPath = new URL("../.tmp/amp-ai-day-brief.html", import.meta.url);
 const pdfPath = new URL("../docs/amp-vs-app-intel-top5-2026-09-09.pdf", import.meta.url);
 
 const window = windowEndingOn(DAY, 30);
-const db = openAppDatabase(sqlitePathFromEnv());
+const db = (await openConfiguredDatabase()).db;
 const data = applyVolumeDaily(
   hydrateSeed((await Bun.file(seedJsonUrl).json()) as SeedData),
-  listVolumeDaily(db, window),
+  await listVolumeDaily(db, window),
   window,
   new Date().toISOString(),
 );
-db.close();
+await db.close();
 const asOf = data.volumeAsOf ?? DAY;
 const dates = eachUtcDate(window);
 const idx = dates.indexOf(DAY);

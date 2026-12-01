@@ -2,7 +2,7 @@ import { expect, test } from "bun:test";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { openAppDatabase } from "@/lib/db";
+import { openAppDatabase, type Db } from "@/lib/db";
 import { markVolumeDaysFetched, missingVolumeDays } from "@/lib/eventVolumeCache";
 import { readHomepageJob } from "@/lib/homepageJob";
 import type { DashboardData } from "@/lib/model";
@@ -10,9 +10,9 @@ import { homepageRoutes } from "./homepage";
 
 const window = { start: "2026-08-17", end: "2026-08-18" };
 
-function tmpDb() {
+async function tmpDb() {
   const dir = mkdtempSync(join(tmpdir(), "sn-analytics-"));
-  const db = openAppDatabase(join(dir, "app.sqlite"));
+  const db = await openAppDatabase(join(dir, "app.sqlite"));
   return { dir, db };
 }
 
@@ -60,20 +60,20 @@ function post(handler: (req: Request) => Promise<Response>, body: unknown) {
   );
 }
 
-async function waitTerminal(db: ReturnType<typeof openAppDatabase>) {
+async function waitTerminal(db: Db) {
   for (let i = 0; i < 100; i++) {
-    const job = readHomepageJob(db);
+    const job = await readHomepageJob(db);
     if (job.status === "done" || job.status === "error") return job;
     await Bun.sleep(5);
   }
-  throw new Error(`job did not finish: ${readHomepageJob(db).message}`);
+  throw new Error(`job did not finish: ${(await readHomepageJob(db)).message}`);
 }
 
 test("POST /api/homepage/refresh returns cached volumes without leaving a running job", async () => {
-  const { dir, db } = tmpDb();
+  const { dir, db } = await tmpDb();
   try {
-    markVolumeDaysFetched(db, "amp", ["2026-08-17", "2026-08-18"], "2026-08-20T00:00:00.000Z");
-    markVolumeDaysFetched(db, "ai", ["2026-08-17", "2026-08-18"], "2026-08-20T00:00:00.000Z");
+    await markVolumeDaysFetched(db, "amp", ["2026-08-17", "2026-08-18"], "2026-08-20T00:00:00.000Z");
+    await markVolumeDaysFetched(db, "ai", ["2026-08-17", "2026-08-18"], "2026-08-20T00:00:00.000Z");
     const ok = homepageRoutes({
       db,
       readData: () => catalog(),
@@ -86,13 +86,13 @@ test("POST /api/homepage/refresh returns cached volumes without leaving a runnin
     expect(body.data.volumeAsOf).toBe("2026-08-18");
     expect(body.data.volumeWindowDays).toBe(2);
   } finally {
-    db.close();
+    await db.close();
     rmSync(dir, { recursive: true, force: true });
   }
 });
 
 test("POST /api/homepage/refresh returns 400 for a bad window", async () => {
-  const { dir, db } = tmpDb();
+  const { dir, db } = await tmpDb();
   try {
     const handler = homepageRoutes({
       db,
@@ -103,13 +103,13 @@ test("POST /api/homepage/refresh returns 400 for a bad window", async () => {
     const body = (await res.json()) as { error: string };
     expect(body.error).toContain("start must be on or before end");
   } finally {
-    db.close();
+    await db.close();
     rmSync(dir, { recursive: true, force: true });
   }
 });
 
 test("POST /api/homepage/refresh keeps running after the response and survives a second read", async () => {
-  const { dir, db } = tmpDb();
+  const { dir, db } = await tmpDb();
   let release: () => void = () => {};
   const gate = new Promise<void>((resolve) => {
     release = resolve;
@@ -158,15 +158,15 @@ test("POST /api/homepage/refresh keeps running after the response and survives a
     expect(body.data.volumeAsOf).toBe("2026-08-18");
   } finally {
     release();
-    const finished = readHomepageJob(db);
+    const finished = await readHomepageJob(db);
     if (finished.status === "running") await waitTerminal(db);
-    db.close();
+    await db.close();
     rmSync(dir, { recursive: true, force: true });
   }
 });
 
 test("a failed Snowflake fetch records the error and leaves those days missing", async () => {
-  const { dir, db } = tmpDb();
+  const { dir, db } = await tmpDb();
   try {
     const routes = homepageRoutes({
       db,
@@ -182,9 +182,9 @@ test("a failed Snowflake fetch records the error and leaves those days missing",
     const finished = await waitTerminal(db);
     expect(finished.status).toBe("error");
     expect(finished.error).toEqual(expect.any(String));
-    expect(missingVolumeDays(db, "amp", window)).toEqual(["2026-08-17", "2026-08-18"]);
+    expect(await missingVolumeDays(db, "amp", window)).toEqual(["2026-08-17", "2026-08-18"]);
   } finally {
-    db.close();
+    await db.close();
     rmSync(dir, { recursive: true, force: true });
   }
 });

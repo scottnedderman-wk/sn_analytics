@@ -1,4 +1,4 @@
-import type { Database } from "bun:sqlite";
+import type { Db } from "@/lib/db";
 import { loadCachedEventSample } from "@/lib/eventExampleCache";
 import { findSeedEvent, queryEventSample } from "@/lib/eventSample";
 import { readDashboardFile } from "@/lib/homepageRefresh";
@@ -12,7 +12,7 @@ function decodeRouteParam(value: string): string {
   }
 }
 
-export function eventSampleRoutes(db: Database) {
+export function eventSampleRoutes(db: Db) {
   return {
     "/api/repos/:repo/events/:eventName/sample": {
       async GET(req: Request & { params: { repo: string; eventName: string } }) {

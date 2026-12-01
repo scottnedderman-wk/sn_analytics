@@ -15,7 +15,7 @@ import {
   type RepoContributor,
 } from "./repoContributors";
 
-test("pickTopContributors skips bots and keeps the GitHub ranking", () => {
+test("pickTopContributors skips bots and keeps the GitHub ranking", async () => {
   const picked = pickTopContributors([
     { login: "dependabot[bot]", contributions: 90, type: "Bot" },
     { login: "ada", contributions: 10, type: "User" },
@@ -26,7 +26,7 @@ test("pickTopContributors skips bots and keeps the GitHub ranking", () => {
   expect(picked.map((row) => row.login)).toEqual(["ada", "grace", "alan"]);
 });
 
-test("pickTopContributors skips logins on the bot exclusion list", () => {
+test("pickTopContributors skips logins on the bot exclusion list", async () => {
   expect(isExcludedContributor("rmconsole-readonly-wk")).toBe(true);
   expect(isExcludedContributor("RMConsole-bot")).toBe(true);
   expect(isExcludedContributor("ada", "rmconsole helper")).toBe(true);
@@ -40,13 +40,13 @@ test("pickTopContributors skips logins on the bot exclusion list", () => {
   expect(picked.map((row) => row.login)).toEqual(["rachaelreimanis-wk", "dominicfrost-wf", "ada"]);
 });
 
-test("contributorDisplayName falls back to the login", () => {
+test("contributorDisplayName falls back to the login", async () => {
   expect(contributorDisplayName({ name: "  Ada Lovelace  " }, "ada")).toBe("Ada Lovelace");
   expect(contributorDisplayName({ name: null }, "grace")).toBe("grace");
   expect(contributorDisplayName({ name: "  " }, "alan")).toBe("alan");
 });
 
-test("parseRepoContributorArgs accepts repo names or --all", () => {
+test("parseRepoContributorArgs accepts repo names or --all", async () => {
   expect(parseRepoContributorArgs(["bun", "script", "w_outline", "wdesk_sdk"])).toEqual({
     all: false,
     repos: ["w_outline", "wdesk_sdk"],
@@ -56,15 +56,15 @@ test("parseRepoContributorArgs accepts repo names or --all", () => {
   expect(() => parseRepoContributorArgs(["bun", "script", "--all", "w_outline"])).toThrow("--all");
 });
 
-test("githubTokenFromEnv reads GITHUB_TOKEN then GH_TOKEN", () => {
+test("githubTokenFromEnv reads GITHUB_TOKEN then GH_TOKEN", async () => {
   expect(githubTokenFromEnv({ GITHUB_TOKEN: " abc " })).toBe("abc");
   expect(githubTokenFromEnv({ GH_TOKEN: "gh" })).toBe("gh");
   expect(githubTokenFromEnv({})).toBeNull();
 });
 
-test("saveRepoContributors replaces the previous top contributors for that repo", () => {
+test("saveRepoContributors replaces the previous top contributors for that repo", async () => {
   const dir = mkdtempSync(join(tmpdir(), "sn-analytics-"));
-  const db = openAppDatabase(join(dir, "app.sqlite"));
+  const db = await openAppDatabase(join(dir, "app.sqlite"));
   const row = (rank: number, name: string): RepoContributor => ({
     repo: "w_outline",
     rank,
@@ -74,17 +74,17 @@ test("saveRepoContributors replaces the previous top contributors for that repo"
     fetchedAt: "2026-10-21T00:00:00.000Z",
   });
   try {
-    saveRepoContributors(db, "w_outline", [row(1, "Ada"), row(2, "Grace"), row(3, "Alan")]);
-    saveRepoContributors(db, "wdesk_sdk", [{ ...row(1, "Linus"), repo: "wdesk_sdk" }]);
-    saveRepoContributors(db, "w_outline", [row(1, "Ada"), row(2, "Katherine")]);
-    expect(listRepoContributors(db, "w_outline").map((item) => item.name)).toEqual(["Ada", "Katherine"]);
-    expect(listRepoContributors(db, "wdesk_sdk").map((item) => item.name)).toEqual(["Linus"]);
-    saveRepoContributors(db, "w_outline", []);
-    expect(listRepoContributors(db, "w_outline")).toEqual([]);
-    saveRepoContributors(db, "w_outline", [row(1, "rmconsole-readonly-wk"), row(2, "Rachael")]);
-    expect(listRepoContributors(db, "w_outline").map((item) => item.name)).toEqual(["Rachael"]);
+    await saveRepoContributors(db, "w_outline", [row(1, "Ada"), row(2, "Grace"), row(3, "Alan")]);
+    await saveRepoContributors(db, "wdesk_sdk", [{ ...row(1, "Linus"), repo: "wdesk_sdk" }]);
+    await saveRepoContributors(db, "w_outline", [row(1, "Ada"), row(2, "Katherine")]);
+    expect((await listRepoContributors(db, "w_outline")).map((item) => item.name)).toEqual(["Ada", "Katherine"]);
+    expect((await listRepoContributors(db, "wdesk_sdk")).map((item) => item.name)).toEqual(["Linus"]);
+    await saveRepoContributors(db, "w_outline", []);
+    expect(await listRepoContributors(db, "w_outline")).toEqual([]);
+    await saveRepoContributors(db, "w_outline", [row(1, "rmconsole-readonly-wk"), row(2, "Rachael")]);
+    expect((await listRepoContributors(db, "w_outline")).map((item) => item.name)).toEqual(["Rachael"]);
   } finally {
-    db.close();
+    await db.close();
     rmSync(dir, { recursive: true, force: true });
   }
 });

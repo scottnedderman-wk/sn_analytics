@@ -1,6 +1,6 @@
 #!/usr/bin/env bun
 import { seedJsonUrl } from "../src/lib/dataPath";
-import { openAppDatabase, sqlitePathFromEnv } from "../src/lib/db";
+import { openConfiguredDatabase } from "../src/lib/db";
 import {
   fetchTopRepoContributors,
   githubTokenFromEnv,
@@ -40,7 +40,7 @@ try {
   if (tokens.length === 0) {
     throw new Error("Set GITHUB_TOKEN or sign in with gh auth login");
   }
-  const db = openAppDatabase(sqlitePathFromEnv());
+  const db = (await openConfiguredDatabase()).db;
   let failed = 0;
   for (const repo of repos) {
     try {
@@ -56,7 +56,7 @@ try {
         }
       }
       if (!rows) throw lastError;
-      saveRepoContributors(db, repo, rows);
+      await saveRepoContributors(db, repo, rows);
       console.log(repo);
       if (rows.length === 0) {
         console.log("  no contributors");

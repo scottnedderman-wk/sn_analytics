@@ -1,4 +1,4 @@
-import type { Database } from "bun:sqlite";
+import type { Db } from "./db";
 import { readCatalog } from "./catalogSource";
 import {
   listVolumeDaily,
@@ -260,7 +260,7 @@ export type RefreshProgress = {
 };
 
 export type HomepageRefreshDeps = {
-  db: Database;
+  db: Db;
   window: DayWindow;
   readData?: () => Promise<DashboardData> | DashboardData;
   credsFromEnv?: () => SnowflakeCreds;
@@ -268,7 +268,7 @@ export type HomepageRefreshDeps = {
   sleep?: (ms: number) => Promise<void>;
   now?: () => Date;
   daysPerStatement?: number;
-  onProgress?: (progress: RefreshProgress) => void;
+  onProgress?: (progress: RefreshProgress) => void | Promise<void>;
 };
 
 function chunkItems<T>(items: T[], size: number): T[][] {
@@ -364,8 +364,8 @@ export async function refreshHomepageData(deps: HomepageRefreshDeps): Promise<Da
   const now = (deps.now ?? (() => new Date()))();
   const refreshedAt = now.toISOString();
   const data = await readData();
-  const missingAmp = missingVolumeDays(deps.db, "amp", deps.window);
-  const missingAi = missingVolumeDays(deps.db, "ai", deps.window);
+  const missingAmp = await missingVolumeDays(deps.db, "amp", deps.window);
+  const missingAi = await missingVolumeDays(deps.db, "ai", deps.window);
 
   if (missingAmp.length || missingAi.length) {
     const allEvents = data.repos.flatMap((repo) => repo.events);
@@ -391,9 +391,9 @@ export async function refreshHomepageData(deps: HomepageRefreshDeps): Promise<Da
                 snowflakeCreds(),
                 executeDeps(deps),
               );
-              putVolumeDaily(deps.db, ampRowsToDaily(data, rows, refreshedAt));
+              await putVolumeDaily(deps.db, ampRowsToDaily(data, rows, refreshedAt));
             }
-            markVolumeDaysFetched(deps.db, "amp", days, refreshedAt);
+            await markVolumeDaysFetched(deps.db, "amp", days, refreshedAt);
           },
         });
       });
@@ -410,20 +410,20 @@ export async function refreshHomepageData(deps: HomepageRefreshDeps): Promise<Da
                 snowflakeCreds(),
                 executeDeps(deps, true),
               );
-              putVolumeDaily(deps.db, aiRowsToDaily(data, rows, days, refreshedAt));
+              await putVolumeDaily(deps.db, aiRowsToDaily(data, rows, days, refreshedAt));
             }
-            markVolumeDaysFetched(deps.db, "ai", days, refreshedAt);
+            await markVolumeDaysFetched(deps.db, "ai", days, refreshedAt);
           },
         });
       });
     }
     for (let index = 0; index < steps.length; index++) {
       const step = steps[index]!;
-      deps.onProgress?.({ completed: index, total: steps.length, message: step.message });
+      await deps.onProgress?.({ completed: index, total: steps.length, message: step.message });
       await step.run();
-      deps.onProgress?.({ completed: index + 1, total: steps.length, message: step.message });
+      await deps.onProgress?.({ completed: index + 1, total: steps.length, message: step.message });
     }
   }
 
-  return applyVolumeDaily(data, listVolumeDaily(deps.db, deps.window), deps.window, refreshedAt);
+  return applyVolumeDaily(data, await listVolumeDaily(deps.db, deps.window), deps.window, refreshedAt);
 }

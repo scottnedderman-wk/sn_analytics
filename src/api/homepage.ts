@@ -16,8 +16,8 @@ function jsonError(err: unknown, status: number): Response {
 export function homepageRoutes(deps: HomepageRouteDeps) {
   return {
     "/api/homepage/job": {
-      GET() {
-        return Response.json({ job: readHomepageJob(deps.db) });
+      async GET() {
+        return Response.json({ job: await readHomepageJob(deps.db) });
       },
     },
     "/api/homepage/volumes": {
