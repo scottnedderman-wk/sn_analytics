@@ -26,7 +26,9 @@ export function debugDbRoutes(env: Env = process.env) {
     "/api/debug/db": async () => {
       const names = dbEnvNames(env);
       const cfg = dbConfigFromEnv(env);
-      if (!cfg) return Response.json({ envNames: names, error: "no DB env vars found" });
+      if (!cfg) {
+        return Response.json({ envNames: names, allEnvNames: Object.keys(env).sort(), error: "no DB env vars found" });
+      }
       const started = Date.now();
       const sql = new Bun.SQL({
         hostname: cfg.host,
