@@ -1,7 +1,1019 @@
-AWSTemplateFormatVersion: '2010-09-09'
 Conditions:
-  Never: !Equals [ a, b ]
+  ApacEnv:
+    Fn::Equals:
+      - Ref: EnvironmentName
+      - prod-apac
+  EUEnv:
+    Fn::Equals:
+      - Ref: EnvironmentName
+      - prod-eu
+  IsDevAccount:
+    Fn::Equals:
+      - Ref: AWS::AccountId
+      - '663511558366'
+  SndbDBIEnabledCond:
+    Fn::Equals:
+      - Fn::FindInMap:
+          - SndbRDSInsightMapping
+          - Ref: EnvironmentName
+          - DatabaseInsightsEnabled
+      - 'true'
+  SndbDBIOverrideCond:
+    Fn::Not:
+      - Fn::Equals:
+          - Ref: SndbDbInsightModeOverride
+          - 'false'
+  SndbDBIRetentionOverride:
+    Fn::Equals:
+      - Ref: SndbDbInsightModeOverride
+      - advanced
+  SndbDBInstance2Condition:
+    Fn::Not:
+      - Fn::Or:
+          - Fn::Equals:
+              - Ref: EnvironmentName
+              - inf-dev
+          - Fn::Equals:
+              - Ref: EnvironmentName
+              - plat-dev
+          - Fn::Equals:
+              - Ref: EnvironmentName
+              - wk-dev
+          - Fn::Equals:
+              - Ref: EnvironmentName
+              - staging
+          - Fn::Equals:
+              - Ref: EnvironmentName
+              - demo
+          - Fn::Equals:
+              - Ref: EnvironmentName
+              - pentest
+          - Fn::Equals:
+              - Ref: EnvironmentName
+              - wk-dev-dma
+  SndbPIInClusterCond:
+    Fn::Equals:
+      - Fn::FindInMap:
+          - SndbRDSInsightMapping
+          - Ref: EnvironmentName
+          - PerformanceInsightInCluster
+      - 'true'
+  SndbPgSlowQueryCond:
+    Fn::Equals:
+      - Fn::FindInMap:
+          - SndbPgSlowQueryMapping
+          - Ref: EnvironmentName
+          - Enabled
+      - 'true'
+  SndbSlsScalingSecPauseCond:
+    Fn::Not:
+      - Fn::Equals:
+          - Ref: SndbSlsScalingSecPause
+          - -1
+Description: service:sn-analytics / repository:sn_analytics / ips:1.1.1667 / signature:297b4acbfa926bbb324fb5bf40cea54c886de833f08c8b40b58540bb597e37a1dae5a228b4c0a64022d5f56777ab00d2ab700ee95a3567278b0a95056e38e835
+Mappings:
+  AwsAccounts:
+    '138996711548':
+      Name: corp
+    '399354974417':
+      Name: dma-ml
+    '442803837564':
+      Name: nutanix
+    '502424146498':
+      Name: prod-ca
+    '663511558366':
+      Name: dev
+    '747307195899':
+      Name: internal-tools
+    '806289232271':
+      Name: prod
+  Environments:
+    cowboy:
+      RDSRetentionPeriod: 31
+    demo:
+      RDSRetentionPeriod: 31
+    dma-dev:
+      RDSRetentionPeriod: 31
+    dma-ml-east:
+      RDSRetentionPeriod: 372
+    dma-prod:
+      RDSRetentionPeriod: 372
+    inf-dev:
+      RDSRetentionPeriod: 31
+    inf-tools:
+      RDSRetentionPeriod: 372
+    internal-tools-prod:
+      RDSRetentionPeriod: 31
+    internal-tools-staging:
+      RDSRetentionPeriod: 31
+    pentest:
+      RDSRetentionPeriod: 7
+    plat:
+      RDSRetentionPeriod: 372
+    plat-dev:
+      RDSRetentionPeriod: 31
+    prod:
+      RDSRetentionPeriod: 372
+    prod-apac:
+      RDSRetentionPeriod: 372
+    prod-ca:
+      RDSRetentionPeriod: 372
+    prod-eu:
+      RDSRetentionPeriod: 372
+    sandbox:
+      RDSRetentionPeriod: 372
+    squad2:
+      RDSRetentionPeriod: 31
+    staging:
+      RDSRetentionPeriod: 31
+    wk-dev:
+      RDSRetentionPeriod: 31
+    wk-dev-dma:
+      RDSRetentionPeriod: 31
+  SndbPgSlowQueryMapping:
+    cowboy:
+      Enabled: 'false'
+    demo:
+      Enabled: 'true'
+    dma-dev:
+      Enabled: 'false'
+    dma-ml-east:
+      Enabled: 'true'
+    dma-prod:
+      Enabled: 'true'
+    inf-dev:
+      Enabled: 'true'
+    inf-tools:
+      Enabled: 'true'
+    internal-tools-prod:
+      Enabled: 'false'
+    internal-tools-staging:
+      Enabled: 'false'
+    pentest:
+      Enabled: 'true'
+    plat:
+      Enabled: 'true'
+    plat-dev:
+      Enabled: 'true'
+    prod:
+      Enabled: 'true'
+    prod-apac:
+      Enabled: 'true'
+    prod-ca:
+      Enabled: 'true'
+    prod-eu:
+      Enabled: 'true'
+    sandbox:
+      Enabled: 'true'
+    squad2:
+      Enabled: 'false'
+    staging:
+      Enabled: 'true'
+    wk-dev:
+      Enabled: 'true'
+    wk-dev-dma:
+      Enabled: 'true'
+  SndbRDSInsightMapping:
+    cowboy:
+      DatabaseInsightMode: standard
+      DatabaseInsightsEnabled: 'false'
+      DbInsightsRetentionPeriod: 7
+      PerformanceInsightInCluster: 'false'
+    demo:
+      DatabaseInsightMode: standard
+      DatabaseInsightsEnabled: 'true'
+      DbInsightsRetentionPeriod: 7
+      PerformanceInsightInCluster: 'true'
+    dma-dev:
+      DatabaseInsightMode: standard
+      DatabaseInsightsEnabled: 'false'
+      DbInsightsRetentionPeriod: 7
+      PerformanceInsightInCluster: 'false'
+    dma-ml-east:
+      DatabaseInsightMode: standard
+      DatabaseInsightsEnabled: 'true'
+      DbInsightsRetentionPeriod: 7
+      PerformanceInsightInCluster: 'true'
+    dma-prod:
+      DatabaseInsightMode: advanced
+      DatabaseInsightsEnabled: 'true'
+      DbInsightsRetentionPeriod: 465
+      PerformanceInsightInCluster: 'true'
+    inf-dev:
+      DatabaseInsightMode: standard
+      DatabaseInsightsEnabled: 'true'
+      DbInsightsRetentionPeriod: 7
+      PerformanceInsightInCluster: 'true'
+    inf-tools:
+      DatabaseInsightMode: advanced
+      DatabaseInsightsEnabled: 'true'
+      DbInsightsRetentionPeriod: 465
+      PerformanceInsightInCluster: 'true'
+    internal-tools-prod:
+      DatabaseInsightMode: standard
+      DatabaseInsightsEnabled: 'false'
+      DbInsightsRetentionPeriod: 7
+      PerformanceInsightInCluster: 'false'
+    internal-tools-staging:
+      DatabaseInsightMode: standard
+      DatabaseInsightsEnabled: 'false'
+      DbInsightsRetentionPeriod: 7
+      PerformanceInsightInCluster: 'false'
+    pentest:
+      DatabaseInsightMode: standard
+      DatabaseInsightsEnabled: 'true'
+      DbInsightsRetentionPeriod: 7
+      PerformanceInsightInCluster: 'true'
+    plat:
+      DatabaseInsightMode: advanced
+      DatabaseInsightsEnabled: 'true'
+      DbInsightsRetentionPeriod: 465
+      PerformanceInsightInCluster: 'true'
+    plat-dev:
+      DatabaseInsightMode: standard
+      DatabaseInsightsEnabled: 'true'
+      DbInsightsRetentionPeriod: 7
+      PerformanceInsightInCluster: 'true'
+    prod:
+      DatabaseInsightMode: advanced
+      DatabaseInsightsEnabled: 'true'
+      DbInsightsRetentionPeriod: 465
+      PerformanceInsightInCluster: 'true'
+    prod-apac:
+      DatabaseInsightMode: advanced
+      DatabaseInsightsEnabled: 'true'
+      DbInsightsRetentionPeriod: 465
+      PerformanceInsightInCluster: 'true'
+    prod-ca:
+      DatabaseInsightMode: advanced
+      DatabaseInsightsEnabled: 'true'
+      DbInsightsRetentionPeriod: 465
+      PerformanceInsightInCluster: 'true'
+    prod-eu:
+      DatabaseInsightMode: advanced
+      DatabaseInsightsEnabled: 'true'
+      DbInsightsRetentionPeriod: 465
+      PerformanceInsightInCluster: 'true'
+    sandbox:
+      DatabaseInsightMode: advanced
+      DatabaseInsightsEnabled: 'true'
+      DbInsightsRetentionPeriod: 465
+      PerformanceInsightInCluster: 'true'
+    squad2:
+      DatabaseInsightMode: standard
+      DatabaseInsightsEnabled: 'false'
+      DbInsightsRetentionPeriod: 7
+      PerformanceInsightInCluster: 'false'
+    staging:
+      DatabaseInsightMode: advanced
+      DatabaseInsightsEnabled: 'true'
+      DbInsightsRetentionPeriod: 465
+      PerformanceInsightInCluster: 'true'
+    wk-dev:
+      DatabaseInsightMode: standard
+      DatabaseInsightsEnabled: 'true'
+      DbInsightsRetentionPeriod: 7
+      PerformanceInsightInCluster: 'true'
+    wk-dev-dma:
+      DatabaseInsightMode: standard
+      DatabaseInsightsEnabled: 'true'
+      DbInsightsRetentionPeriod: 7
+      PerformanceInsightInCluster: 'true'
+  criticalities:
+    sn-analytics:
+      criticality: '3'
+Outputs:
+  IAMRoleArn:
+    Description: Arn of IAMRole
+    Value:
+      Fn::GetAtt:
+        - IAMRole
+        - Arn
+  PlatopsAwsAccountId:
+    Description: AWS Account Id
+    Value:
+      Ref: AWS::AccountId
+  PlatopsAwsRegion:
+    Description: AWS Region
+    Value:
+      Ref: AWS::Region
+  PlatopsAwsStackId:
+    Description: AWS Stack Id
+    Value:
+      Ref: AWS::StackId
+  PlatopsAwsStackName:
+    Description: AWS Stack Name
+    Value:
+      Ref: AWS::StackName
+  PlatopsIpsManaged:
+    Description: IPS generated the stack template
+    Value: 'true'
+  SnanalyticsdataS3BucketArn:
+    Description: Arn of SnanalyticsdataS3Bucket
+    Value:
+      Fn::GetAtt:
+        - SnanalyticsdataS3Bucket
+        - Arn
+  SnanalyticsdataS3BucketBucketName:
+    Description: BucketName of SnanalyticsdataS3Bucket
+    Value:
+      Ref: SnanalyticsdataS3Bucket
+  VaultExporterPathSnAnalytics:
+    Description: Vault path to CloudFormation service exports
+    Value:
+      Fn::Sub: https://vault.workiva.net/ui/vault/secrets/workiva-deploy/kv/list/kubernetes/${EnvironmentName}/sn-analytics/cloudformation/
+  VaultTemplateInputParametersPath:
+    Description: Vault path to CloudFormation template input parameters
+    Value:
+      Fn::Sub:
+        - https://vault.workiva.net/ui/vault/secrets/workiva-deploy/kv/list/cloudformation/${AccountName}/${AWS::Region}/${AWS::StackName}/
+        - AccountName:
+            Fn::FindInMap:
+              - AwsAccounts
+              - Ref: AWS::AccountId
+              - Name
+Parameters:
+  EnvironmentName:
+    Description: Name of the environment, can be automatically injected at deploy time
+    Type: String
+  Postgres17RDSEngineVersion:
+    Description: Engine version for postgres17, can be injected at deploy time
+    Type: String
+  ReleaseVersion:
+    Default: ''
+    Description: Release version, can be automatically injected by workiva-deploy
+    Type: String
+  SndbDBClusterDBInstanceClass:
+    AllowedValues:
+      - db.t4g.small
+      - db.t4g.medium
+      - db.t4g.large
+      - db.r6g.large
+      - db.r6g.xlarge
+      - db.r6g.2xlarge
+      - db.r6g.4xlarge
+      - db.r6g.8xlarge
+      - db.r6g.12xlarge
+      - db.r6g.16xlarge
+      - db.serverless
+    Default: db.serverless
+    Description: The DBInstanceClass instance for sndb
+    Type: String
+  SndbDBClusterPassword:
+    Description: Password for sndb database
+    NoEcho: true
+    Type: String
+  SndbDbInsightModeOverride:
+    AllowedValues:
+      - standard
+      - advanced
+      - 'false'
+    Default: 'false'
+    Description: Parameter for overriding the default database insight mode
+    Type: String
+  SndbSlsPromotionTier:
+    Default: 2
+    Description: Promotion tier for the serverless DB instance
+    Type: Number
+  SndbSlsScalingMaxCap:
+    Default: 2.0
+    Description: Maximum capacity for the serverless cluster
+    Type: Number
+  SndbSlsScalingMinCap:
+    Default: 0.5
+    Description: Minimum capacity for the serverless cluster
+    Type: Number
+  SndbSlsScalingSecPause:
+    Default: 7200
+    Description: Seconds until auto pause for the serverless cluster
+    Type: Number
 Resources:
-  NullResource:
-    Type: Custom::Null
-    Condition: Never
+  IAMManagedPolicy:
+    Properties:
+      PolicyDocument:
+        Statement:
+          - Action:
+              - kms:Encrypt
+              - kms:Decrypt
+              - kms:ReEncrypt*
+              - kms:GenerateDataKey*
+              - kms:DescribeKey
+            Effect: Allow
+            Resource:
+              - Fn::GetAtt:
+                  - KMSKey
+                  - Arn
+          - Action:
+              - s3:PutObject
+              - s3:GetObject
+              - s3:DeleteObject
+              - s3:ListMultipartUploadParts
+              - s3:AbortMultipartUpload
+            Effect: Allow
+            Resource:
+              - Fn::Sub:
+                  - ${bucket_arn}/*
+                  - bucket_arn:
+                      Fn::GetAtt:
+                        - SnanalyticsdataS3Bucket
+                        - Arn
+          - Action:
+              - s3:ListBucket
+              - s3:ListBucketMultipartUploads
+            Effect: Allow
+            Resource:
+              - Fn::GetAtt:
+                  - SnanalyticsdataS3Bucket
+                  - Arn
+        Version: '2012-10-17'
+    Type: AWS::IAM::ManagedPolicy
+  IAMRole:
+    Properties:
+      AssumeRolePolicyDocument:
+        Statement:
+          - Action:
+              - sts:AssumeRoleWithWebIdentity
+            Effect: Allow
+            Principal:
+              Federated:
+                - Fn::Sub:
+                    - arn:aws:iam::${AWS::AccountId}:oidc-provider/${IssuerHostpath}
+                    - IssuerHostpath:
+                        Fn::ImportValue:
+                          Fn::Sub: eks:${AWS::Region}:${EnvironmentName}:OidcIssuerHostpath
+        Version: '2012-10-17'
+      ManagedPolicyArns:
+        - Ref: IAMManagedPolicy
+      Tags:
+        - Key: Name
+          Value:
+            Fn::Sub: ${EnvironmentName}-sn-analytics-iam-role
+        - Key: deployment.environment
+          Value:
+            Ref: EnvironmentName
+        - Key: platops:aws-account-id
+          Value:
+            Ref: AWS::AccountId
+        - Key: platops:aws-region
+          Value:
+            Ref: AWS::Region
+        - Key: platops:aws-stack-id
+          Value:
+            Ref: AWS::StackId
+        - Key: platops:aws-stack-name
+          Value:
+            Ref: AWS::StackName
+        - Key: platops:ips-managed
+          Value: 'true'
+        - Key: wk.cat.component
+          Value: sn-analytics
+        - Key: wk.cat.criticality
+          Value:
+            Fn::FindInMap:
+              - criticalities
+              - sn-analytics
+              - criticality
+    Type: AWS::IAM::Role
+  KMSKey:
+    DeletionPolicy: Retain
+    Properties:
+      EnableKeyRotation: true
+      Enabled: true
+      KeyPolicy:
+        Statement:
+          - Action: kms:*
+            Effect: Allow
+            Principal:
+              AWS:
+                Fn::Sub: arn:aws:iam::${AWS::AccountId}:root
+            Resource: '*'
+            Sid: Allow other IAM resources to grant permissions
+          - Action: kms:*
+            Effect: Allow
+            Principal:
+              AWS:
+                Fn::Sub: arn:aws:iam::${AWS::AccountId}:role/SuperAdmin
+            Resource: '*'
+            Sid: Allow SuperAdmin Role access to KMS
+        Version: '2012-10-17'
+      Tags:
+        - Key: Name
+          Value:
+            Fn::Sub: ${EnvironmentName}-sn-analytics-kms-key-key
+        - Key: deployment.environment
+          Value:
+            Ref: EnvironmentName
+        - Key: platops:aws-account-id
+          Value:
+            Ref: AWS::AccountId
+        - Key: platops:aws-region
+          Value:
+            Ref: AWS::Region
+        - Key: platops:aws-stack-id
+          Value:
+            Ref: AWS::StackId
+        - Key: platops:aws-stack-name
+          Value:
+            Ref: AWS::StackName
+        - Key: platops:ips-managed
+          Value: 'true'
+        - Key: wk.cat.component
+          Value: sn-analytics
+        - Key: wk.cat.criticality
+          Value:
+            Fn::FindInMap:
+              - criticalities
+              - sn-analytics
+              - criticality
+    Type: AWS::KMS::Key
+    UpdateReplacePolicy: Retain
+  SnanalyticsdataBucketPolicy:
+    Properties:
+      Bucket:
+        Ref: SnanalyticsdataS3Bucket
+      PolicyDocument:
+        Statement:
+          - Action:
+              - s3:PutObject
+            Condition:
+              ForAllValues:StringNotEquals:
+                s3:x-amz-server-side-encryption: aws:kms
+                s3:x-amz-server-side-encryption-customer-algorithm: AES256
+            Effect: Deny
+            Principal: '*'
+            Resource:
+              Fn::Sub: ${SnanalyticsdataS3Bucket.Arn}/*
+            Sid: DenyIncorrectEncryptionHeader
+          - Action:
+              - s3:*
+            Condition:
+              Bool:
+                aws:SecureTransport: 'false'
+            Effect: Deny
+            Principal: '*'
+            Resource:
+              - Fn::Sub: ${SnanalyticsdataS3Bucket.Arn}
+              - Fn::Sub: ${SnanalyticsdataS3Bucket.Arn}/*
+            Sid: DenyInsecureTransport
+          - Action:
+              - s3:PutObject
+            Condition:
+              ForAnyValue:Null:
+                s3:x-amz-server-side-encryption: 'true'
+                s3:x-amz-server-side-encryption-customer-algorithm: 'true'
+            Effect: Deny
+            Principal: '*'
+            Resource:
+              Fn::Sub: ${SnanalyticsdataS3Bucket.Arn}/*
+            Sid: DenyUnEncryptedObjectUploads
+        Version: '2012-10-17'
+    Type: AWS::S3::BucketPolicy
+  SnanalyticsdataS3Bucket:
+    DeletionPolicy: Retain
+    Properties:
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - BucketKeyEnabled: true
+            ServerSideEncryptionByDefault:
+              KMSMasterKeyID:
+                Fn::GetAtt:
+                  - KMSKey
+                  - Arn
+              SSEAlgorithm: aws:kms
+      LifecycleConfiguration:
+        Rules:
+          - Status: Enabled
+            Transitions:
+              - StorageClass: INTELLIGENT_TIERING
+                TransitionInDays: 0
+          - NoncurrentVersionTransitions:
+              - StorageClass: INTELLIGENT_TIERING
+                TransitionInDays: 0
+            Status: Enabled
+      LoggingConfiguration:
+        DestinationBucketName:
+          Fn::ImportValue: S3AccessLogBucketName
+        TargetObjectKeyFormat:
+          PartitionedPrefix:
+            PartitionDateSource: EventTime
+      OwnershipControls:
+        Rules:
+          - ObjectOwnership: BucketOwnerPreferred
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      Tags:
+        - Key: Name
+          Value:
+            Fn::Sub: ${EnvironmentName}-sn-analytics-snanalyticsdata-bucket
+        - Key: deployment.environment
+          Value:
+            Ref: EnvironmentName
+        - Key: platops:aws-account-id
+          Value:
+            Ref: AWS::AccountId
+        - Key: platops:aws-region
+          Value:
+            Ref: AWS::Region
+        - Key: platops:aws-stack-id
+          Value:
+            Ref: AWS::StackId
+        - Key: platops:aws-stack-name
+          Value:
+            Ref: AWS::StackName
+        - Key: platops:ips-managed
+          Value: 'true'
+        - Key: wk.cat.component
+          Value: sn-analytics
+        - Key: wk.cat.criticality
+          Value:
+            Fn::FindInMap:
+              - criticalities
+              - sn-analytics
+              - criticality
+      VersioningConfiguration:
+        Status: Enabled
+    Type: AWS::S3::Bucket
+    UpdateReplacePolicy: Retain
+  SndbClusterParameterGroup:
+    DeletionPolicy: Retain
+    Properties:
+      Description: sndb DBCluster parameter group
+      Family: aurora-postgresql17
+      Parameters:
+        log_min_duration_statement:
+          Fn::If:
+            - SndbPgSlowQueryCond
+            - 1000
+            - -1
+        rds.force_ssl: 1
+        rds.logical_replication: 0
+        ssl: 1
+        ssl_ciphers:
+          Fn::If:
+            - IsDevAccount
+            - ECDHE-RSA-AES128-GCM-SHA256,ECDHE-RSA-AES256-GCM-SHA384,ECDHE-RSA-AES128-SHA256
+            - Ref: AWS::NoValue
+        ssl_min_protocol_version: TLSv1.2
+      Tags:
+        - Key: Name
+          Value:
+            Fn::Sub: ${EnvironmentName}-sn-analytics-sndb-cluster-parameter-group
+        - Key: deployment.environment
+          Value:
+            Ref: EnvironmentName
+        - Key: platops:aws-account-id
+          Value:
+            Ref: AWS::AccountId
+        - Key: platops:aws-region
+          Value:
+            Ref: AWS::Region
+        - Key: platops:aws-stack-id
+          Value:
+            Ref: AWS::StackId
+        - Key: platops:aws-stack-name
+          Value:
+            Ref: AWS::StackName
+        - Key: platops:ips-managed
+          Value: 'true'
+        - Key: wk.cat.component
+          Value: sn-analytics
+        - Key: wk.cat.criticality
+          Value:
+            Fn::FindInMap:
+              - criticalities
+              - sn-analytics
+              - criticality
+    Type: AWS::RDS::DBClusterParameterGroup
+    UpdateReplacePolicy: Retain
+  SndbDBCluster:
+    DeletionPolicy: Retain
+    Properties:
+      BackupRetentionPeriod: 35
+      DBClusterParameterGroupName:
+        Ref: SndbClusterParameterGroup
+      DBSubnetGroupName:
+        Fn::ImportValue:
+          Fn::Sub: eks:${AWS::Region}:${EnvironmentName}:RDSSubnetGroup
+      DatabaseInsightsMode:
+        Fn::If:
+          - SndbDBIEnabledCond
+          - Fn::If:
+              - SndbDBIOverrideCond
+              - Ref: SndbDbInsightModeOverride
+              - Fn::FindInMap:
+                  - SndbRDSInsightMapping
+                  - Ref: EnvironmentName
+                  - DatabaseInsightMode
+          - Ref: AWS::NoValue
+      DatabaseName: main
+      DeletionProtection: true
+      EnableCloudwatchLogsExports:
+        - postgresql
+      EnableIAMDatabaseAuthentication: true
+      Engine: aurora-postgresql
+      EngineVersion:
+        Ref: Postgres17RDSEngineVersion
+      KmsKeyId:
+        Fn::GetAtt:
+          - KMSKey
+          - Arn
+      MasterUserPassword:
+        Ref: SndbDBClusterPassword
+      MasterUsername: postgres
+      PerformanceInsightsEnabled:
+        Fn::If:
+          - SndbPIInClusterCond
+          - true
+          - Ref: AWS::NoValue
+      PerformanceInsightsKmsKeyId:
+        Fn::If:
+          - SndbPIInClusterCond
+          - Fn::GetAtt:
+              - KMSKey
+              - Arn
+          - Ref: AWS::NoValue
+      PerformanceInsightsRetentionPeriod:
+        Fn::If:
+          - SndbPIInClusterCond
+          - Fn::If:
+              - SndbDBIEnabledCond
+              - Fn::If:
+                  - SndbDBIRetentionOverride
+                  - '465'
+                  - Fn::FindInMap:
+                      - SndbRDSInsightMapping
+                      - Ref: EnvironmentName
+                      - DbInsightsRetentionPeriod
+              - Fn::FindInMap:
+                  - Environments
+                  - Ref: EnvironmentName
+                  - RDSRetentionPeriod
+          - Ref: AWS::NoValue
+      PreferredBackupWindow:
+        Fn::If:
+          - EUEnv
+          - 01:00-01:30
+          - Fn::If:
+              - ApacEnv
+              - 10:00-10:30
+              - 07:00-07:30
+      PreferredMaintenanceWindow:
+        Fn::If:
+          - EUEnv
+          - Mon:02:00-Mon:03:00
+          - Fn::If:
+              - ApacEnv
+              - Mon:11:00-Mon:12:00
+              - Mon:08:00-Mon:09:00
+      ServerlessV2ScalingConfiguration:
+        MaxCapacity:
+          Ref: SndbSlsScalingMaxCap
+        MinCapacity:
+          Ref: SndbSlsScalingMinCap
+        SecondsUntilAutoPause:
+          Fn::If:
+            - SndbSlsScalingSecPauseCond
+            - Ref: SndbSlsScalingSecPause
+            - Ref: AWS::NoValue
+      StorageEncrypted: true
+      Tags:
+        - Key: Name
+          Value:
+            Fn::Sub: ${EnvironmentName}-sn-analytics-sndb-db-cluster
+        - Key: deployment.environment
+          Value:
+            Ref: EnvironmentName
+        - Key: platops:aws-account-id
+          Value:
+            Ref: AWS::AccountId
+        - Key: platops:aws-region
+          Value:
+            Ref: AWS::Region
+        - Key: platops:aws-stack-id
+          Value:
+            Ref: AWS::StackId
+        - Key: platops:aws-stack-name
+          Value:
+            Ref: AWS::StackName
+        - Key: platops:ips-managed
+          Value: 'true'
+        - Key: wk.cat.component
+          Value: sn-analytics
+        - Key: wk.cat.criticality
+          Value:
+            Fn::FindInMap:
+              - criticalities
+              - sn-analytics
+              - criticality
+      VpcSecurityGroupIds:
+        - Fn::ImportValue:
+            Fn::Sub: eks:${AWS::Region}:${EnvironmentName}:RDSSecurityGroup
+    Type: AWS::RDS::DBCluster
+    UpdateReplacePolicy: Retain
+  SndbDBClusterRDSController:
+    DependsOn: SndbDBInstance1
+    Properties:
+      BinlogRetentionHours: 168
+      DBEndpoint:
+        Fn::GetAtt:
+          - SndbDBCluster
+          - Endpoint.Address
+      Engine: aurora-postgresql
+      MasterPassword:
+        Ref: SndbDBClusterPassword
+      MasterUserName: postgres
+      Port:
+        Fn::GetAtt:
+          - SndbDBCluster
+          - Endpoint.Port
+      ReleaseVersion:
+        Ref: ReleaseVersion
+      ServiceToken:
+        Fn::ImportValue:
+          Fn::Sub: rds-controller:${AWS::Region}:${EnvironmentName}:rds-controller-arn
+      SetBinlogRetention: true
+    Type: Custom::RDSController
+  SndbDBInstance1:
+    DeletionPolicy: Delete
+    Properties:
+      AllowMajorVersionUpgrade: false
+      AutoMinorVersionUpgrade: false
+      DBClusterIdentifier:
+        Ref: SndbDBCluster
+      DBInstanceClass:
+        Ref: SndbDBClusterDBInstanceClass
+      DeleteAutomatedBackups: false
+      EnablePerformanceInsights:
+        Fn::If:
+          - SndbPIInClusterCond
+          - Ref: AWS::NoValue
+          - true
+      Engine: aurora-postgresql
+      PerformanceInsightsKMSKeyId:
+        Fn::If:
+          - SndbPIInClusterCond
+          - Ref: AWS::NoValue
+          - Fn::GetAtt:
+              - KMSKey
+              - Arn
+      PerformanceInsightsRetentionPeriod:
+        Fn::If:
+          - SndbPIInClusterCond
+          - Ref: AWS::NoValue
+          - Fn::FindInMap:
+              - Environments
+              - Ref: EnvironmentName
+              - RDSRetentionPeriod
+      PromotionTier:
+        Ref: SndbSlsPromotionTier
+      PubliclyAccessible: false
+      Tags:
+        - Key: Name
+          Value:
+            Fn::Sub: ${EnvironmentName}-sn-analytics-sndb-db-instance-1
+        - Key: deployment.environment
+          Value:
+            Ref: EnvironmentName
+        - Key: platops:aws-account-id
+          Value:
+            Ref: AWS::AccountId
+        - Key: platops:aws-region
+          Value:
+            Ref: AWS::Region
+        - Key: platops:aws-stack-id
+          Value:
+            Ref: AWS::StackId
+        - Key: platops:aws-stack-name
+          Value:
+            Ref: AWS::StackName
+        - Key: platops:ips-managed
+          Value: 'true'
+        - Key: wk.cat.component
+          Value: sn-analytics
+        - Key: wk.cat.criticality
+          Value:
+            Fn::FindInMap:
+              - criticalities
+              - sn-analytics
+              - criticality
+    Type: AWS::RDS::DBInstance
+    UpdateReplacePolicy: Delete
+  SndbDBInstance2:
+    Condition: SndbDBInstance2Condition
+    DeletionPolicy: Delete
+    DependsOn: SndbDBInstance1
+    Properties:
+      AllowMajorVersionUpgrade: false
+      AutoMinorVersionUpgrade: false
+      DBClusterIdentifier:
+        Ref: SndbDBCluster
+      DBInstanceClass:
+        Ref: SndbDBClusterDBInstanceClass
+      DeleteAutomatedBackups: false
+      EnablePerformanceInsights:
+        Fn::If:
+          - SndbPIInClusterCond
+          - Ref: AWS::NoValue
+          - true
+      Engine: aurora-postgresql
+      PerformanceInsightsKMSKeyId:
+        Fn::If:
+          - SndbPIInClusterCond
+          - Ref: AWS::NoValue
+          - Fn::GetAtt:
+              - KMSKey
+              - Arn
+      PerformanceInsightsRetentionPeriod:
+        Fn::If:
+          - SndbPIInClusterCond
+          - Ref: AWS::NoValue
+          - Fn::FindInMap:
+              - Environments
+              - Ref: EnvironmentName
+              - RDSRetentionPeriod
+      PromotionTier:
+        Ref: SndbSlsPromotionTier
+      PubliclyAccessible: false
+      Tags:
+        - Key: Name
+          Value:
+            Fn::Sub: ${EnvironmentName}-sn-analytics-sndb-db-instance-2
+        - Key: deployment.environment
+          Value:
+            Ref: EnvironmentName
+        - Key: platops:aws-account-id
+          Value:
+            Ref: AWS::AccountId
+        - Key: platops:aws-region
+          Value:
+            Ref: AWS::Region
+        - Key: platops:aws-stack-id
+          Value:
+            Ref: AWS::StackId
+        - Key: platops:aws-stack-name
+          Value:
+            Ref: AWS::StackName
+        - Key: platops:ips-managed
+          Value: 'true'
+        - Key: wk.cat.component
+          Value: sn-analytics
+        - Key: wk.cat.criticality
+          Value:
+            Fn::FindInMap:
+              - criticalities
+              - sn-analytics
+              - criticality
+    Type: AWS::RDS::DBInstance
+    UpdateReplacePolicy: Delete
+  VaultExporter:
+    Properties:
+      ServiceName: sn-analytics
+      ServiceToken:
+        Fn::ImportValue:
+          Fn::Sub: CfVaultWriter:${EnvironmentName}:LambdaArn
+      Values:
+        Private:
+          secrets:
+            SNDB_DB_ADMIN_PASSWORD:
+              Ref: SndbDBClusterPassword
+        Public:
+          environment:
+            SERVICE_KMS_KEY_ARN:
+              Fn::GetAtt:
+                - KMSKey
+                - Arn
+            SNANALYTICSDATA_BUCKET_NAME:
+              Ref: SnanalyticsdataS3Bucket
+            SNDB_DB_ADMIN_USERNAME: postgres
+            SNDB_DB_ENDPOINT_ADDRESS:
+              Fn::GetAtt:
+                - SndbDBCluster
+                - Endpoint.Address
+            SNDB_DB_ENDPOINT_PORT:
+              Fn::GetAtt:
+                - SndbDBCluster
+                - Endpoint.Port
+            SNDB_DB_FULL_ADDRESS:
+              Fn::Sub:
+                - ${EnpdointAdddress}:${EndpointPort}
+                - EndpointPort:
+                    Fn::GetAtt:
+                      - SndbDBCluster
+                      - Endpoint.Port
+                  EnpdointAdddress:
+                    Fn::GetAtt:
+                      - SndbDBCluster
+                      - Endpoint.Address
+            SNDB_DB_NAMES: main
+            SNDB_DB_READ_ENDPOINT_ADDRESS:
+              Fn::GetAtt:
+                - SndbDBCluster
+                - ReadEndpoint.Address
+          iamRole:
+            Fn::GetAtt:
+              - IAMRole
+              - Arn
+    Type: Custom::CfnToVault

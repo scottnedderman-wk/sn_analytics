@@ -44,6 +44,6 @@ resources:
     type: rds
     engine_mode: serverless
     serverless_scaling_configuration:
-      min_capacity: 0.5
+      min_capacity: 0
       max_capacity: 2.0
       seconds_until_auto_pause: 7200
