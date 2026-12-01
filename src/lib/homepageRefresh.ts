@@ -1,5 +1,5 @@
 import type { Database } from "bun:sqlite";
-import { seedJsonUrl } from "./dataPath";
+import { readCatalog } from "./catalogSource";
 import {
   listVolumeDaily,
   markVolumeDaysFetched,
@@ -13,7 +13,7 @@ import {
   type AiCell,
 } from "./homepageVolumes";
 import { type DashboardData, type MigrationEvent } from "./model";
-import { hydrateSeed, type SeedData } from "./seed";
+import { hydrateSeed } from "./seed";
 import {
   AI_STATEMENT_SESSION,
   credsFromEnv,
@@ -269,8 +269,7 @@ function rangeLabel(offset: number, count: number, total: number): string {
 }
 
 export async function readDashboardFile(): Promise<DashboardData> {
-  const seed = (await Bun.file(seedJsonUrl).json()) as SeedData;
-  return hydrateSeed(seed);
+  return hydrateSeed(await readCatalog());
 }
 
 function executeDeps(deps: HomepageRefreshDeps, ai = false) {

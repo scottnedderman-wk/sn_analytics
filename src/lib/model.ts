@@ -26,6 +26,8 @@ export type MigrationEvent = {
 export type StakeholderRole = "primary" | "developer" | "product";
 
 export type RepoStakeholder = {
+  /** Database row id; absent for file-backed (read-only) catalogs. */
+  id?: number;
   name: string | null;
   email: string | null;
   role: StakeholderRole;

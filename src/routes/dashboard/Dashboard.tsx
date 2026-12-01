@@ -1,3 +1,4 @@
+import { withBase } from "@/lib/basePath";
 import { useEffect, useMemo, useState, type MouseEvent } from "react";
 import { ApprovalBadge, Stakeholders } from "./Stakeholders";
 import {
@@ -174,7 +175,7 @@ export function Dashboard({
   const [openRepos, setOpenRepos] = useState<Set<string>>(new Set());
   const [legendOpen, setLegendOpen] = useState(false);
 
-  // Session-only approval overrides, keyed `${repo}#${index}`; seed values come from the data.
+  // Optimistic approval overrides, keyed `${repo}#${index}`; saved values come from the data.
   const repos = useMemo(
     () =>
       data.repos.map((r) =>
@@ -222,7 +223,20 @@ export function Dashboard({
 
   function toggleApproval(repo: RepoRecord, index: number) {
     const key = `${repo.repo}#${index}`;
-    setApprovals((prev) => ({ ...prev, [key]: !(repo.stakeholders?.[index]?.approved ?? false) }));
+    const person = repo.stakeholders?.[index];
+    const next = !(person?.approved ?? false);
+    setApprovals((prev) => ({ ...prev, [key]: next }));
+    // Persist when the catalog comes from the database (rows have ids); otherwise it stays session-only.
+    if (person?.id === undefined) return;
+    fetch(withBase(`/api/catalog/${encodeURIComponent(repo.repo)}/stakeholders/${person.id}`), {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ approved: next }),
+    })
+      .then((res) => {
+        if (!res.ok) throw new Error(String(res.status));
+      })
+      .catch(() => setApprovals((prev) => ({ ...prev, [key]: !next })));
   }
 
   function setOpen(repo: string, next: boolean) {

@@ -106,9 +106,9 @@ export function App() {
 
   useEffect(() => {
     let cancelled = false;
-    fetch(withBase("/seed.json"))
+    fetch(withBase("/api/catalog"))
       .then((res) => {
-        if (!res.ok) throw new Error(`Failed to load seed.json (${res.status})`);
+        if (!res.ok) throw new Error(`Failed to load catalog (${res.status})`);
         return res.json() as Promise<SeedData>;
       })
       .then((json) => {
