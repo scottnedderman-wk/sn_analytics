@@ -1,6 +1,7 @@
 import { serve } from "bun";
 import { compareRoutes } from "@/api/compare";
 import { contributorsRoutes } from "@/api/contributors";
+import { debugDbRoutes } from "@/api/debugDb";
 import { eventCacheRoutes } from "@/api/eventCache";
 import { eventAnalysisRoutes } from "@/api/eventAnalysis";
 import { eventSampleRoutes } from "@/api/eventSample";
@@ -62,6 +63,7 @@ const server = serve({
     ...eventAnalysisRoutes(db),
     ...eventCacheRoutes(db),
     ...homepageRoutes({ db }),
+    ...debugDbRoutes(),
   },
 
   development: process.env.NODE_ENV !== "production" && {

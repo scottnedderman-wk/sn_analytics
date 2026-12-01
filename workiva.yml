@@ -40,3 +40,5 @@ resources:
   snanalyticsdata:
     type: bucket
     infrastructure_security_exception: approved
+  sndb:
+    type: rds
