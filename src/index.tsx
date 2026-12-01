@@ -9,6 +9,7 @@ import { eventVolumeRoutes } from "@/api/eventVolume";
 import { healthRoutes } from "@/api/health";
 import { helloRoutes } from "@/api/hello";
 import { homepageRoutes } from "@/api/homepage";
+import { statusRoutes } from "@/api/status";
 import { ensureCatalogSchema, importSeedIfEmpty, loadSeedFromPg } from "@/lib/catalogDb";
 import { setCatalogLoader } from "@/lib/catalogSource";
 import { seedJsonUrl } from "@/lib/dataPath";
@@ -17,6 +18,7 @@ import { resumeHomepageRefresh } from "@/lib/homepageJob";
 import { openPg, pgConfigFromEnv } from "@/lib/pg";
 import type { SeedData } from "@/lib/seed";
 import { listenPort, SERVE_IDLE_TIMEOUT_SECONDS } from "@/lib/port";
+import { setDbStatus } from "@/lib/dbStatus";
 import { distHandler, useDist } from "@/lib/staticDist";
 
 // Production serves the prebuilt, base-path-aware bundle from dist/; dev bundles index.html on the fly.
@@ -38,7 +40,9 @@ if (pgConfig) {
     setCatalogLoader(() => loadSeedFromPg(pg));
     catalogSql = pg;
     db = pg;
+    setDbStatus({ mode: "postgres" });
   } catch (err) {
+    setDbStatus({ mode: "fallback", reason: "unavailable" });
     console.error("[db] Postgres unavailable, using seed.json read-only and a local SQLite cache:", err);
   }
 }
@@ -54,6 +58,7 @@ const server = serve({
     "/*": index,
 
     ...healthRoutes(),
+    ...statusRoutes(),
     ...helloRoutes(),
     ...catalogRoutes({ sql: catalogSql }),
     ...compareRoutes(db),

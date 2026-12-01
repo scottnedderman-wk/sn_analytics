@@ -3,11 +3,13 @@ import { BrowserRouter, Outlet, Route, Routes, useLocation } from "react-router"
 import { BASE_PATH, withBase } from "@/lib/basePath";
 import { NotFound } from "@/components/ui";
 import { parseRoute, type DashboardData } from "@/lib/model";
+import type { DbStatus } from "@/lib/dbStatus";
 import { hydrateSeed, type SeedData } from "@/lib/seed";
 import { AppPage } from "@/routes/app/AppPage";
 import { Dashboard } from "@/routes/dashboard/Dashboard";
 import "../index.css";
 import { AppHeader } from "./AppHeader";
+import { FallbackBanner } from "./FallbackBanner";
 import { VolumeWindowProvider } from "./VolumeWindowContext";
 
 export type AppRoutesProps = {
@@ -101,6 +103,7 @@ function AppShell({
 export function App() {
   const [data, setData] = useState<DashboardData | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [dbStatus, setDbStatus] = useState<DbStatus | null>(null);
   const [theme, setTheme] = useState<"light" | "dark">("light");
   const [tip, setTip] = useState<{ text: string; x: number; y: number } | null>(null);
 
@@ -117,6 +120,19 @@ export function App() {
       .catch((err: unknown) => {
         if (!cancelled) setError(err instanceof Error ? err.message : String(err));
       });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+    fetch(withBase("/api/status"))
+      .then((res) => (res.ok ? (res.json() as Promise<DbStatus>) : null))
+      .then((status) => {
+        if (!cancelled && status) setDbStatus(status);
+      })
+      .catch(() => {});
     return () => {
       cancelled = true;
     };
@@ -147,6 +163,7 @@ export function App() {
     <BrowserRouter basename={BASE_PATH}>
       <div className="font-sans text-[13px] leading-relaxed">
         <div className="max-w-[1180px] mx-auto px-5 pb-24">
+          <FallbackBanner status={dbStatus} />
           <AppShell
             data={data}
             error={error}
