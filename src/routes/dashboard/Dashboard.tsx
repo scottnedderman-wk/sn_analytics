@@ -10,10 +10,13 @@ import {
   primaryStakeholder,
   pctColor,
   repoCompletion,
+  REPO_SORT_LABELS,
+  sortRepoResults,
   visibleRepos,
   type DashboardData,
   type ApprovalStatus,
   type RepoRecord,
+  type RepoSort,
   type RepoStakeholder,
   type SortBy,
   type StatusFilter,
@@ -187,6 +190,7 @@ export function Dashboard({
   const [stakeholderEdits, setStakeholderEdits] = useState<Record<string, RepoStakeholder[]>>({});
   const [openRepos, setOpenRepos] = useState<Set<string>>(new Set());
   const [legendOpen, setLegendOpen] = useState(false);
+  const [repoSort, setRepoSort] = useState<RepoSort>("name");
 
   // Stakeholder changes made in this session (saved server-side), keyed by repo, layered over the loaded data.
   const repos = useMemo(
@@ -215,8 +219,8 @@ export function Dashboard({
         (stakeholder === "all" || r.stakeholders?.some((s) => s.name === stakeholder)) &&
         (approvalFilter === "all" || approvalStatus(r.stakeholders).state === approvalFilter),
     );
-    return visibleRepos(matching, query, filter, EVENT_SORT);
-  }, [repos, query, filter, stakeholder, approvalFilter]);
+    return sortRepoResults(visibleRepos(matching, query, filter, EVENT_SORT), repoSort);
+  }, [repos, query, filter, stakeholder, approvalFilter, repoSort]);
   const summary = useMemo(() => dashboardSummary(data.repos), [data]);
   const q = query.trim();
   const eventCount = shown.reduce((s, r) => s + r.events.length, 0);
@@ -406,6 +410,21 @@ export function Dashboard({
             : ""}
         </p>
         <div className="flex items-center gap-1.5">
+          <label className="flex items-center gap-1.5 text-[12px] txt-2 mr-1.5">
+            <span className="whitespace-nowrap">Sort</span>
+            <select
+              aria-label="Sort applications"
+              value={repoSort}
+              onChange={(e) => setRepoSort(e.target.value as RepoSort)}
+              className="surf border rounded-md px-2 py-1.5 text-[12px] font-medium outline-none focus:ring-2 focus:ring-blue-500/40"
+            >
+              {(Object.keys(REPO_SORT_LABELS) as RepoSort[]).map((key) => (
+                <option key={key} value={key}>
+                  {REPO_SORT_LABELS[key]}
+                </option>
+              ))}
+            </select>
+          </label>
           <div className="flex gap-1.5">
             <button
               type="button"

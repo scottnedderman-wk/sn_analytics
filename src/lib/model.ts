@@ -180,6 +180,35 @@ export function visibleRepos(
   return out.sort((a, b) => a.repo.repo.localeCompare(b.repo.repo, undefined, { sensitivity: "base" }));
 }
 
+export type RepoSort = "name" | "amp" | "ai" | "live";
+
+export const REPO_SORT_LABELS: Record<RepoSort, string> = {
+  name: "Repo name",
+  amp: "Amplitude volume",
+  ai: "AppIntel volume",
+  live: "Live event %",
+};
+
+/** Orders repos by name (A–Z) or, for the numeric sorts, highest first; repos without a value go last. */
+export function sortRepoResults<T extends { repo: RepoRecord }>(items: T[], by: RepoSort): T[] {
+  const byName = (a: T, b: T) =>
+    a.repo.repo.localeCompare(b.repo.repo, undefined, { sensitivity: "base" });
+  if (by === "name") return items.slice().sort(byName);
+  const value = (r: RepoRecord): number | null => {
+    if (by === "amp") return r.volume30;
+    if (by === "ai") return r.volume30Ai ?? null;
+    return repoCompletion(r).pct;
+  };
+  return items.slice().sort((a, b) => {
+    const av = value(a.repo);
+    const bv = value(b.repo);
+    if (av === null && bv === null) return byName(a, b);
+    if (av === null) return 1;
+    if (bv === null) return -1;
+    return bv - av || byName(a, b);
+  });
+}
+
 export function dashboardSummary(repos: RepoRecord[]) {
   const tracked = repos.length;
   const unassessable = repos.filter((r) => r.total === 0).length;

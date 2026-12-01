@@ -257,3 +257,15 @@ test("a repo with no stakeholders still offers add when the catalog is editable"
   });
   expect(html.match(/aria-label="Add stakeholder"/g)).toHaveLength(2);
 });
+
+test("a sort dropdown sits left of Expand all with the four orderings, repo name first", () => {
+  const html = renderDashboard(data);
+  const sort = html.indexOf('aria-label="Sort applications"');
+  expect(sort).toBeGreaterThan(-1);
+  expect(sort).toBeLessThan(html.indexOf("Expand all"));
+  const labels = ["Repo name", "Amplitude volume", "AppIntel volume", "Live event %"].map((l) =>
+    html.indexOf(`>${l}</option>`),
+  );
+  expect(labels.every((i) => i > sort)).toBe(true);
+  expect(labels).toEqual([...labels].sort((a, b) => a - b));
+});

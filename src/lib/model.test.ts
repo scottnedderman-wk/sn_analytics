@@ -10,12 +10,14 @@ import {
   pctColor,
   repoCompletion,
   sortEvents,
+  sortRepoResults,
   sparklinePath,
   approvalStatus,
   topLiveByVolume,
   visibleRepos,
   type MigrationEvent,
   type RepoRecord,
+  type RepoSort,
 } from "./model";
 
 const event = (over: Partial<MigrationEvent> = {}): MigrationEvent => ({
@@ -194,4 +196,29 @@ test("visibleRepos returns apps sorted by name, ignoring case and input order", 
     "wdesk_sdk",
     "Zeta",
   ]);
+});
+
+test("sortRepoResults orders by name, volume or live percentage", () => {
+  const repo = (name: string, volume30: number, volume30Ai: number | undefined, live: number, missing: number) =>
+    ({
+      repo: {
+        repo: name,
+        events: [],
+        counts: { live, missing },
+        total: live + missing,
+        live,
+        volume30,
+        volume30Ai,
+        sources: [],
+        prs: [],
+        inv_mapped: 0,
+        inv_unmapped: 0,
+      } as RepoRecord,
+    });
+  const items = [repo("b", 10, 5, 1, 1), repo("a", 30, undefined, 0, 0), repo("c", 20, 9, 3, 1)];
+  const names = (by: RepoSort) => sortRepoResults(items, by).map((i) => i.repo.repo);
+  expect(names("name")).toEqual(["a", "b", "c"]);
+  expect(names("amp")).toEqual(["a", "c", "b"]);
+  expect(names("ai")).toEqual(["c", "b", "a"]); // no AppIntel value goes last
+  expect(names("live")).toEqual(["c", "b", "a"]); // 75%, 50%, none
 });
