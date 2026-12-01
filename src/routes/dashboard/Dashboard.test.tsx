@@ -210,3 +210,50 @@ test("Expand/Collapse all sit left of the legend toggle, below the filter bar", 
   expect(collapse).toBeGreaterThan(expand);
   expect(toggle).toBeGreaterThan(collapse);
 });
+
+const person = (id: number | undefined, name: string, role: "primary" | "developer" | "product") => ({
+  ...(id === undefined ? {} : { id }),
+  name,
+  email: `${name.split(" ")[0]!.toLowerCase()}@example.com`,
+  role,
+  approved: false,
+});
+
+test("database-backed catalog shows an add icon in the header and edit/remove icons on each row", () => {
+  const html = renderDashboard({
+    ...data,
+    repos: [{ ...data.repos[0]!, stakeholders: [person(1, "Rob Becker", "primary"), person(2, "Dev Person", "developer")] }],
+  });
+  const heading = html.indexOf(">Stakeholders</h3>");
+  const add = html.indexOf('aria-label="Add stakeholder"');
+  const headers = html.indexOf(">Role<");
+  expect(add).toBeGreaterThan(heading);
+  expect(add).toBeLessThan(headers);
+  for (const name of ["Rob Becker", "Dev Person"]) {
+    expect(html).toContain(`aria-label="Edit ${name}"`);
+    expect(html).toContain(`aria-label="Remove ${name}"`);
+  }
+  expect(html.match(/aria-label="Edit /g)).toHaveLength(2);
+});
+
+test("read-only catalog (no database ids) hides add, edit and remove but keeps approval toggles", () => {
+  const html = renderDashboard({
+    ...data,
+    repos: [{ ...data.repos[0]!, stakeholders: [person(undefined, "Rob Becker", "primary")] }],
+  });
+  expect(html).not.toContain("Add stakeholder");
+  expect(html).not.toContain('aria-label="Edit ');
+  expect(html).not.toContain('aria-label="Remove ');
+  expect(html).toContain('aria-label="Approve Rob Becker"');
+});
+
+test("a repo with no stakeholders still offers add when the catalog is editable", () => {
+  const html = renderDashboard({
+    ...data,
+    repos: [
+      { ...data.repos[0]!, stakeholders: [person(1, "Rob Becker", "primary")] },
+      { ...data.repos[0]!, repo: "empty_repo", stakeholders: [] },
+    ],
+  });
+  expect(html.match(/aria-label="Add stakeholder"/g)).toHaveLength(2);
+});

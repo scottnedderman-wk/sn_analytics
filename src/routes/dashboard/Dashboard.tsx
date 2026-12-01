@@ -1,5 +1,5 @@
-import { withBase } from "@/lib/basePath";
 import { useEffect, useMemo, useState, type MouseEvent } from "react";
+import { createStakeholder, deleteStakeholder, updateStakeholder, type StakeholderInput } from "./catalogApi";
 import { ApprovalBadge, Stakeholders } from "./Stakeholders";
 import {
   appHref,
@@ -14,6 +14,7 @@ import {
   type DashboardData,
   type ApprovalStatus,
   type RepoRecord,
+  type RepoStakeholder,
   type SortBy,
   type StatusFilter,
 } from "@/lib/model";
@@ -53,6 +54,9 @@ function RepoCard({
   onToggle,
   onTip,
   onToggleApproval,
+  editable,
+  onSaveStakeholder,
+  onRemoveStakeholder,
 }: {
   repo: RepoRecord;
   query: string;
@@ -60,6 +64,9 @@ function RepoCard({
   onToggle: (open: boolean) => void;
   onTip: (text: string | null, e?: MouseEvent) => void;
   onToggleApproval: (index: number) => void;
+  editable: boolean;
+  onSaveStakeholder: (index: number | null, input: StakeholderInput) => Promise<string | null>;
+  onRemoveStakeholder: (index: number) => Promise<string | null>;
 }) {
   const { live, scored, pct, unassessable } = repoCompletion(r);
   const url = githubRepoUrl(r.repo);
@@ -152,7 +159,13 @@ function RepoCard({
         </span>
       </summary>
       <div className="px-4 pb-4 pt-1">
-        <Stakeholders stakeholders={r.stakeholders} onToggle={onToggleApproval} />
+        <Stakeholders
+          stakeholders={r.stakeholders}
+          editable={editable}
+          onToggle={onToggleApproval}
+          onSave={onSaveStakeholder}
+          onRemove={onRemoveStakeholder}
+        />
         {unassessable ? <UnassessableNote /> : null}
       </div>
     </details>
@@ -171,36 +184,30 @@ export function Dashboard({
   const [filter, setFilter] = useState<StatusFilter>("all");
   const [approvalFilter, setApprovalFilter] = useState<ApprovalFilter>("all");
   const [stakeholder, setStakeholder] = useState("all");
-  const [approvals, setApprovals] = useState<Record<string, boolean>>({});
+  const [stakeholderEdits, setStakeholderEdits] = useState<Record<string, RepoStakeholder[]>>({});
   const [openRepos, setOpenRepos] = useState<Set<string>>(new Set());
   const [legendOpen, setLegendOpen] = useState(false);
 
-  // Optimistic approval overrides, keyed `${repo}#${index}`; saved values come from the data.
+  // Stakeholder changes made in this session (saved server-side), keyed by repo, layered over the loaded data.
   const repos = useMemo(
-    () =>
-      data.repos.map((r) =>
-        r.stakeholders
-          ? {
-              ...r,
-              stakeholders: r.stakeholders.map((s, i) => ({
-                ...s,
-                approved: approvals[`${r.repo}#${i}`] ?? s.approved,
-              })),
-            }
-          : r,
-      ),
-    [data, approvals],
+    () => data.repos.map((r) => (stakeholderEdits[r.repo] ? { ...r, stakeholders: stakeholderEdits[r.repo] } : r)),
+    [data, stakeholderEdits],
+  );
+  // Rows carry database ids only when the catalog is backed by Postgres; otherwise it is read-only.
+  const editable = useMemo(
+    () => data.repos.some((r) => r.stakeholders?.some((s) => s.id !== undefined)),
+    [data],
   );
   const stakeholderNames = useMemo(
     () =>
       [
         ...new Set(
-          data.repos.flatMap((r) =>
+          repos.flatMap((r) =>
             (r.stakeholders ?? []).map((s) => s.name).filter((n): n is string => Boolean(n)),
           ),
         ),
       ].sort((a, b) => a.localeCompare(b)),
-    [data],
+    [repos],
   );
   const shown = useMemo(() => {
     const matching = repos.filter(
@@ -221,22 +228,49 @@ export function Dashboard({
     }
   }, [q, filter, shown]);
 
+  function setStakeholders(repo: string, list: RepoStakeholder[]) {
+    setStakeholderEdits((prev) => ({ ...prev, [repo]: list }));
+  }
+
   function toggleApproval(repo: RepoRecord, index: number) {
-    const key = `${repo.repo}#${index}`;
-    const person = repo.stakeholders?.[index];
-    const next = !(person?.approved ?? false);
-    setApprovals((prev) => ({ ...prev, [key]: next }));
+    const list = repo.stakeholders ?? [];
+    const person = list[index];
+    if (!person) return;
+    const next = !person.approved;
+    setStakeholders(repo.repo, list.map((s, i) => (i === index ? { ...s, approved: next } : s)));
     // Persist when the catalog comes from the database (rows have ids); otherwise it stays session-only.
-    if (person?.id === undefined) return;
-    fetch(withBase(`/api/catalog/${encodeURIComponent(repo.repo)}/stakeholders/${person.id}`), {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ approved: next }),
-    })
-      .then((res) => {
-        if (!res.ok) throw new Error(String(res.status));
-      })
-      .catch(() => setApprovals((prev) => ({ ...prev, [key]: !next })));
+    if (person.id === undefined) return;
+    updateStakeholder(repo.repo, person.id, { approved: next }).catch(() => setStakeholders(repo.repo, list));
+  }
+
+  async function saveStakeholder(repo: RepoRecord, index: number | null, input: StakeholderInput) {
+    const list = repo.stakeholders ?? [];
+    try {
+      if (index === null) {
+        setStakeholders(repo.repo, [...list, await createStakeholder(repo.repo, input)]);
+      } else {
+        const id = list[index]?.id;
+        if (id === undefined) return "This catalog is read-only";
+        const saved = await updateStakeholder(repo.repo, id, input);
+        setStakeholders(repo.repo, list.map((s, i) => (i === index ? saved : s)));
+      }
+      return null;
+    } catch (err) {
+      return err instanceof Error ? err.message : String(err);
+    }
+  }
+
+  async function removeStakeholder(repo: RepoRecord, index: number) {
+    const list = repo.stakeholders ?? [];
+    const id = list[index]?.id;
+    if (id === undefined) return "This catalog is read-only";
+    try {
+      await deleteStakeholder(repo.repo, id);
+      setStakeholders(repo.repo, list.filter((_, i) => i !== index));
+      return null;
+    } catch (err) {
+      return err instanceof Error ? err.message : String(err);
+    }
   }
 
   function setOpen(repo: string, next: boolean) {
@@ -507,6 +541,9 @@ export function Dashboard({
               onToggle={(next) => setOpen(repo.repo, next)}
               onTip={onTip}
               onToggleApproval={(index) => toggleApproval(repo, index)}
+              editable={editable}
+              onSaveStakeholder={(index, input) => saveStakeholder(repo, index, input)}
+              onRemoveStakeholder={(index) => removeStakeholder(repo, index)}
             />
           ))}
         </main>
