@@ -70,7 +70,7 @@ Conditions:
       - Fn::Equals:
           - Ref: SndbSlsScalingSecPause
           - -1
-Description: service:sn-analytics / repository:sn_analytics / ips:1.1.1667 / signature:297b4acbfa926bbb324fb5bf40cea54c886de833f08c8b40b58540bb597e37a1dae5a228b4c0a64022d5f56777ab00d2ab700ee95a3567278b0a95056e38e835
+Description: service:sn-analytics / repository:sn_analytics / ips:1.1.1667 / signature:431a2bd346a0031ea764c3f1f66e63f6e71f2e47e1908d118596e61391a92213aba9df857af34f6a1136018dd681b2d62400390d81dd640befaaa43c0444f6aa
 Mappings:
   AwsAccounts:
     '138996711548':
@@ -384,7 +384,7 @@ Parameters:
     Description: Minimum capacity for the serverless cluster
     Type: Number
   SndbSlsScalingSecPause:
-    Default: 7200
+    Default: -1
     Description: Seconds until auto pause for the serverless cluster
     Type: Number
 Resources:
