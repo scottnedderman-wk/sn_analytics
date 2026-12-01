@@ -11,6 +11,7 @@ import {
   repoCompletion,
   sortEvents,
   sparklinePath,
+  approvalStatus,
   topLiveByVolume,
   visibleRepos,
   type MigrationEvent,
@@ -95,8 +96,8 @@ test("visibleRepos filters by query, status, and empty unassessable apps", () =>
   const repos = [outline, empty];
 
   expect(visibleRepos(repos, "", "all", "name").map((r) => r.repo.repo)).toEqual([
-    "w_outline",
     "app_intelligence_dart",
+    "w_outline",
   ]);
   expect(visibleRepos(repos, "Before", "all", "name")[0]?.events.map((e) => e.name)).toEqual(["Before"]);
   expect(visibleRepos(repos, "", "missing", "name")[0]?.events.map((e) => e.name)).toEqual(["Before"]);
@@ -155,4 +156,42 @@ test("formatUpdatedAgo uses today / yesterday / N days ago", () => {
   expect(formatUpdatedAgo("2026-09-16T12:00:00.000Z", now)).toBe("Updated today");
   expect(formatUpdatedAgo("2026-09-15T00:00:00.000Z", now)).toBe("Updated yesterday");
   expect(formatUpdatedAgo("2026-09-13", now)).toBe("Updated 3 days ago");
+});
+
+test("approvalStatus is full once each role has at least one approved stakeholder", () => {
+  const p = (role: "primary" | "developer" | "product", approved: boolean) => ({
+    name: null,
+    email: null,
+    role,
+    approved,
+  });
+  expect(approvalStatus(undefined)).toEqual({ state: "none", approved: 0, total: 0 });
+  expect(approvalStatus([p("primary", false)]).state).toBe("none");
+  expect(approvalStatus([p("primary", true), p("developer", false)])).toEqual({
+    state: "partial",
+    approved: 1,
+    total: 2,
+  });
+  // Everyone approved but no developer present: a role is missing.
+  expect(approvalStatus([p("primary", true), p("product", true)]).state).toBe("partial");
+  // One approved per role is enough, even with unapproved extras.
+  expect(
+    approvalStatus([p("primary", true), p("developer", true), p("developer", false), p("product", true)]).state,
+  ).toBe("full");
+  // A role is present but not approved.
+  expect(
+    approvalStatus([p("primary", true), p("developer", true), p("product", false)]).state,
+  ).toBe("partial");
+});
+
+test("visibleRepos returns apps sorted by name, ignoring case and input order", () => {
+  const mk = (name: string) =>
+    repo({ repo: name, events: [event({ name: "E" })], total: 1, counts: { live: 1 } });
+  const repos = [mk("wdesk_sdk"), mk("Zeta"), mk("alpha"), mk("w_outline")];
+  expect(visibleRepos(repos, "", "all", "volume").map((r) => r.repo.repo)).toEqual([
+    "alpha",
+    "w_outline",
+    "wdesk_sdk",
+    "Zeta",
+  ]);
 });

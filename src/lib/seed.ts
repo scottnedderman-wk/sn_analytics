@@ -1,5 +1,11 @@
 import { recountRepo } from "./amplitudeRefresh";
-import type { DashboardData, EventStatus, MigrationEvent, RepoRecord } from "./model";
+import type {
+  DashboardData,
+  EventStatus,
+  MigrationEvent,
+  RepoStakeholder,
+  RepoRecord,
+} from "./model";
 
 export const SEED_PROVENANCE =
   "Catalog from data/seed.json (repo, event names, identities, legacy, and status).";
@@ -16,6 +22,10 @@ export type SeedEvent = {
 
 export type SeedRepo = {
   repo: string;
+  pillar?: string;
+  team?: string | null;
+  stakeholders?: RepoStakeholder[];
+  url?: string;
   events: SeedEvent[];
 };
 
@@ -47,6 +57,10 @@ function hydrateRepo(repo: SeedRepo): RepoRecord {
   const events = repo.events.map(hydrateEvent);
   return recountRepo({
     repo: repo.repo,
+    ...(repo.pillar ? { pillar: repo.pillar } : {}),
+    ...(repo.team ? { team: repo.team } : {}),
+    ...(repo.stakeholders?.length ? { stakeholders: repo.stakeholders } : {}),
+    ...(repo.url ? { url: repo.url } : {}),
     events,
     counts: {},
     total: events.length,

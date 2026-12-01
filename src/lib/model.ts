@@ -23,8 +23,48 @@ export type MigrationEvent = {
   aiSeries30?: number[];
 };
 
+export type StakeholderRole = "primary" | "developer" | "product";
+
+export type RepoStakeholder = {
+  name: string | null;
+  email: string | null;
+  role: StakeholderRole;
+  approved: boolean;
+};
+
+export const STAKEHOLDER_ROLES: StakeholderRole[] = ["primary", "developer", "product"];
+
+export type ApprovalStatus = {
+  state: "none" | "partial" | "full";
+  approved: number;
+  total: number;
+};
+
+/**
+ * Derived from the stakeholders: "full" needs at least one approved stakeholder in each role;
+ * "none" means nobody is approved; anything else is "partial".
+ */
+export function approvalStatus(stakeholders: RepoStakeholder[] | undefined): ApprovalStatus {
+  const list = stakeholders ?? [];
+  const approved = list.filter((s) => s.approved).length;
+  const everyRoleApproved = STAKEHOLDER_ROLES.every((role) =>
+    list.some((s) => s.role === role && s.approved),
+  );
+  const state = approved === 0 ? "none" : everyRoleApproved ? "full" : "partial";
+  return { state, approved, total: list.length };
+}
+
+/** The stakeholder whose name appears on the app card. */
+export function primaryStakeholder(repo: { stakeholders?: RepoStakeholder[] }): RepoStakeholder | undefined {
+  return repo.stakeholders?.find((s) => s.role === "primary");
+}
+
 export type RepoRecord = {
   repo: string;
+  pillar?: string;
+  team?: string | null;
+  stakeholders?: RepoStakeholder[];
+  url?: string;
   events: MigrationEvent[];
   counts: Partial<Record<EventStatus, number>>;
   total: number;
@@ -135,7 +175,7 @@ export function visibleRepos(
     if (!events.length && !(repoMatch && r.total === 0 && filter === "all")) continue;
     out.push({ repo: r, events });
   }
-  return out;
+  return out.sort((a, b) => a.repo.repo.localeCompare(b.repo.repo, undefined, { sensitivity: "base" }));
 }
 
 export function dashboardSummary(repos: RepoRecord[]) {

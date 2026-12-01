@@ -1,6 +1,7 @@
 import { serve } from "bun";
 import { compareRoutes } from "@/api/compare";
 import { contributorsRoutes } from "@/api/contributors";
+import { debugHeadersRoutes } from "@/api/debugHeaders";
 import { eventCacheRoutes } from "@/api/eventCache";
 import { eventAnalysisRoutes } from "@/api/eventAnalysis";
 import { eventSampleRoutes } from "@/api/eventSample";
@@ -54,6 +55,7 @@ const server = serve({
     "/*": index,
 
     ...healthRoutes(),
+    ...debugHeadersRoutes(), // TEMPORARY: remove after checking which auth headers arrive
     ...helloRoutes(),
     ...compareRoutes(db),
     ...contributorsRoutes(db),

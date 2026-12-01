@@ -40,7 +40,7 @@ const data: DashboardData = {
   ],
 };
 
-test("homepage shows Refresh and Amp vs AI card totals", () => {
+test("homepage shows Amp vs AI card totals and no Refresh button", () => {
   const html = renderToString(
     <MemoryRouter>
       <VolumeWindowProvider onData={() => {}}>
@@ -48,14 +48,11 @@ test("homepage shows Refresh and Amp vs AI card totals", () => {
       </VolumeWindowProvider>
     </MemoryRouter>,
   );
-  expect(html).toContain("Refresh");
+  expect(html).not.toContain("Refresh");
   expect(html).not.toContain("user_analytics");
   expect(html).toContain("Amp");
   expect(html).toContain("AI");
   expect(html).toContain("2K");
-  expect(html).toContain("hover:opacity-80");
-  expect(html).toContain("disabled:opacity-40");
-  expect(html).toContain('aria-busy="false"');
   expect(html).toContain("grid-cols-4");
   expect(html).not.toContain("grid-cols-2");
   const count = html.indexOf('role="status"');
@@ -70,4 +67,146 @@ test("homepage shows Refresh and Amp vs AI card totals", () => {
   expect(html).toContain("Excluding blocked &amp; dev");
   expect(html).toContain('id="status-legend"');
   expect(html).toContain('hidden=""');
+});
+
+function renderDashboard(d: DashboardData) {
+  return renderToString(
+    <MemoryRouter>
+      <VolumeWindowProvider onData={() => {}}>
+        <Dashboard data={d} onTip={() => {}} />
+      </VolumeWindowProvider>
+    </MemoryRouter>,
+  );
+}
+
+test("repo card shows the contact name left of the live percentage", () => {
+  const withContact: DashboardData = {
+    ...data,
+    repos: [
+      {
+        ...data.repos[0]!,
+        stakeholders: [
+          { name: "Dev Person", email: null, role: "developer", approved: false },
+          { name: "Rob Becker", email: "rob@example.com", role: "primary", approved: false },
+        ],
+      },
+    ],
+  };
+  const html = renderDashboard(withContact);
+  const name = html.indexOf("Rob Becker");
+  expect(html.slice(html.indexOf("repo-summary"), html.indexOf("100<!-- -->%"))).not.toContain("Dev Person");
+  const pct = html.indexOf("100<!-- -->%", html.indexOf("wdesk_sdk"));
+  expect(name).toBeGreaterThan(-1);
+  expect(pct).toBeGreaterThan(name);
+  expect(html).toContain('title="Rob Becker (primary)"');
+});
+
+test("repo card shows a dash when there is no contact", () => {
+  const html = renderDashboard({ ...data, repos: [{ ...data.repos[0]!, stakeholders: undefined }] });
+  expect(html).not.toContain("Rob Becker");
+  expect(html).toContain(">—<");
+});
+
+test("stakeholder filter lists every distinct named stakeholder, sorted", () => {
+  const mk = (repo: string, ...people: [string | null, "primary" | "developer" | "product"][]) => ({
+    ...data.repos[0]!,
+    repo,
+    stakeholders: people.map(([name, role]) => ({
+      name,
+      email: null,
+      role,
+      approved: false,
+    })),
+  });
+  const html = renderDashboard({
+    ...data,
+    repos: [
+      mk("a", ["Zed Zeta", "primary"], ["Amy Alpha", "developer"], [null, "product"]),
+      mk("b", ["Bob Beta", "primary"], ["Amy Alpha", "developer"]),
+    ],
+  });
+  expect(html).toContain('aria-label="Filter by stakeholder"');
+  expect(html).not.toContain('aria-label="Filter by contact"');
+  const start = html.indexOf('aria-label="Filter by stakeholder"');
+  const select = html.slice(start, html.indexOf("</select>", start));
+  const names = [...select.matchAll(/<option[^>]*>([^<]*)<\/option>/g)].map((m) => m[1]);
+  expect(names).toEqual(["All", "Amy Alpha", "Bob Beta", "Zed Zeta"]);
+  expect(html).toContain("text-left");
+});
+
+test("app card drop-down lists stakeholders before the events table", () => {
+  const html = renderDashboard({
+    ...data,
+    repos: [
+      {
+        ...data.repos[0]!,
+        stakeholders: [
+          { name: "Rob Becker", email: "rob@example.com", role: "primary", approved: false },
+          { name: "Dev Person", email: null, role: "developer", approved: false },
+          { name: null, email: null, role: "product", approved: false },
+        ],
+      },
+    ],
+  });
+  const section = html.indexOf('aria-label="Stakeholders"');
+  expect(section).toBeGreaterThan(-1);
+  expect(html).not.toContain("live by volume");
+  expect(html).not.toContain("Clicked Save");
+  expect(html).toContain(">Primary<");
+  expect(html).toContain(">Developer<");
+  expect(html).toContain(">Product<");
+  expect(html).toContain('aria-checked="false"');
+  expect(html).toContain('aria-label="Approve Dev Person"');
+  expect(html).toContain('aria-label="Approve Product"');
+});
+
+test("approval badge is derived: none, partial, then full with one approved per role", () => {
+  const person = (role: "primary" | "developer" | "product", approved: boolean) => ({
+    name: role === "product" ? null : `${role} person`,
+    email: null,
+    role,
+    approved,
+  });
+  const badge = (stakeholders: ReturnType<typeof person>[]) =>
+    renderDashboard({ ...data, repos: [{ ...data.repos[0]!, stakeholders }] }).match(
+      /data-approval="(\w+)"/,
+    )?.[1];
+
+  expect(badge([person("primary", false), person("developer", false), person("product", false)])).toBe("none");
+  expect(badge([person("primary", true), person("developer", false), person("product", false)])).toBe("partial");
+  expect(badge([person("primary", true), person("developer", true), person("product", true)])).toBe("full");
+  // Everyone approved, but no developer present: not fully approved.
+  expect(badge([person("primary", true), person("product", true)])).toBe("partial");
+  // One approved per role is enough, even with unapproved extras.
+  expect(
+    badge([person("primary", true), person("developer", true), person("developer", false), person("product", true)]),
+  ).toBe("full");
+});
+
+test("filter bar has Approve status left of Event status, and no event sort", () => {
+  const html = renderDashboard(data);
+  const approve = html.indexOf("Approve status");
+  const event = html.indexOf("Event status");
+  const stakeholder = html.indexOf(">Stakeholder<");
+  expect(approve).toBeGreaterThan(-1);
+  expect(event).toBeGreaterThan(approve);
+  expect(stakeholder).toBeGreaterThan(event);
+  expect(html).not.toContain("Filter status");
+  expect(html).not.toContain("Sort events");
+  const start = html.indexOf('aria-label="Filter by approval status"');
+  const select = html.slice(start, html.indexOf("</select>", start));
+  const options = [...select.matchAll(/<option[^>]*>([^<]*)<\/option>/g)].map((m) => m[1]);
+  expect(options).toEqual(["All", "Not approved", "Partially approved", "Fully approved"]);
+});
+
+test("Expand/Collapse all sit left of the legend toggle, below the filter bar", () => {
+  const html = renderDashboard(data);
+  const stakeholder = html.indexOf(">Stakeholder<");
+  const expand = html.indexOf(">Expand all<");
+  const collapse = html.indexOf(">Collapse all<");
+  const toggle = html.indexOf('aria-controls="status-legend"');
+  expect(expand).toBeGreaterThan(html.indexOf('role="status"'));
+  expect(expand).toBeGreaterThan(stakeholder);
+  expect(collapse).toBeGreaterThan(expand);
+  expect(toggle).toBeGreaterThan(collapse);
 });

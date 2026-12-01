@@ -58,6 +58,7 @@ export function AppHeader({
     applied,
     setDraft,
     apply,
+    loadWindow,
     tolerance,
     setTolerance,
     job,
@@ -133,6 +134,16 @@ export function AppHeader({
               className="surf border rounded-md px-2.5 py-1.5 text-[12px] font-medium hover:opacity-80 disabled:opacity-40"
             >
               Apply
+            </button>
+            <button
+              type="button"
+              aria-label="Refresh volumes"
+              aria-busy={busy}
+              disabled={busy}
+              onClick={() => void loadWindow(applied ?? draft)}
+              className="surf border rounded-md px-2.5 py-1.5 text-[12px] font-medium hover:opacity-80 disabled:opacity-40"
+            >
+              Refresh
             </button>
           </div>
           <span className="hidden">

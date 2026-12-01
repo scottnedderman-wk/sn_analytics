@@ -1,14 +1,17 @@
 import { useEffect, useMemo, useState, type MouseEvent } from "react";
-import { AppSummary } from "./AppSummary";
+import { ApprovalBadge, Stakeholders } from "./Stakeholders";
 import {
   appHref,
+  approvalStatus,
   dashboardSummary,
   fmt,
   githubRepoUrl,
+  primaryStakeholder,
   pctColor,
   repoCompletion,
   visibleRepos,
   type DashboardData,
+  type ApprovalStatus,
   type RepoRecord,
   type SortBy,
   type StatusFilter,
@@ -21,6 +24,9 @@ import {
   Meter,
   UnassessableNote,
 } from "@/components/ui";
+
+type ApprovalFilter = "all" | ApprovalStatus["state"];
+const EVENT_SORT: SortBy = "volume";
 
 function LegendToggleIcon({ open }: { open: boolean }) {
   return (
@@ -45,17 +51,19 @@ function RepoCard({
   open,
   onToggle,
   onTip,
-  tolerance,
+  onToggleApproval,
 }: {
   repo: RepoRecord;
   query: string;
   open: boolean;
   onToggle: (open: boolean) => void;
   onTip: (text: string | null, e?: MouseEvent) => void;
-  tolerance: number;
+  onToggleApproval: (index: number) => void;
 }) {
   const { live, scored, pct, unassessable } = repoCompletion(r);
   const url = githubRepoUrl(r.repo);
+  const primary = primaryStakeholder(r);
+  const approval = approvalStatus(r.stakeholders);
 
   return (
     <details
@@ -88,7 +96,13 @@ function RepoCard({
             <Meter counts={r.counts} total={r.total} onTip={onTip} />
           </span>
         </span>
-        <span className="shrink-0 text-right">
+        <span
+          className="shrink-0 hidden sm:block w-36 text-[12px] text-left truncate txt-2"
+          title={primary?.name ? `${primary.name} (primary)` : undefined}
+        >
+          {primary?.name || <span className="txt-3">—</span>}
+        </span>
+        <span className="shrink-0 w-28 text-right">
           {unassessable ? (
             <span className="txt-3 text-[11.5px]">no mapping source</span>
           ) : pct === null ? (
@@ -107,20 +121,21 @@ function RepoCard({
             </>
           )}
         </span>
-        <span className="shrink-0 hidden sm:flex items-start gap-4 text-right">
-          <span className="min-w-12">
+        <span className="shrink-0 hidden sm:flex items-start gap-4 text-right w-36">
+          <span className="w-16">
             <span className="block text-[12.5px] tabular-nums font-medium">
               {r.volume30 ? fmt(r.volume30) : "—"}
             </span>
             <span className="block txt-3 text-[10.5px]">Amp</span>
           </span>
-          <span className="min-w-12">
+          <span className="w-16">
             <span className="block text-[12.5px] tabular-nums font-medium">
               {r.volume30Ai ? fmt(r.volume30Ai) : "—"}
             </span>
             <span className="block txt-3 text-[10.5px]">AI</span>
           </span>
         </span>
+        <ApprovalBadge status={approval} />
         <span
           className="shrink-0 inline-flex"
           onClick={(e) => e.stopPropagation()}
@@ -135,15 +150,10 @@ function RepoCard({
           </InternalLink>
         </span>
       </summary>
-      {unassessable ? (
-        <div className="px-4 pb-4 pt-1">
-          <UnassessableNote />
-        </div>
-      ) : (
-        <div className="px-4 pb-4 pt-1">
-          <AppSummary repo={r} query={query} tolerance={tolerance} />
-        </div>
-      )}
+      <div className="px-4 pb-4 pt-1">
+        <Stakeholders stakeholders={r.stakeholders} onToggle={onToggleApproval} />
+        {unassessable ? <UnassessableNote /> : null}
+      </div>
     </details>
   );
 }
@@ -155,17 +165,50 @@ export function Dashboard({
   data: DashboardData;
   onTip: (text: string | null, e?: MouseEvent) => void;
 }) {
-  const { applied, draft, busy, error, loadWindow, tolerance } = useVolumeWindow();
+  const { error } = useVolumeWindow();
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<StatusFilter>("all");
-  const [sortBy, setSortBy] = useState<SortBy>("volume");
+  const [approvalFilter, setApprovalFilter] = useState<ApprovalFilter>("all");
+  const [stakeholder, setStakeholder] = useState("all");
+  const [approvals, setApprovals] = useState<Record<string, boolean>>({});
   const [openRepos, setOpenRepos] = useState<Set<string>>(new Set());
   const [legendOpen, setLegendOpen] = useState(false);
 
-  const shown = useMemo(
-    () => visibleRepos(data.repos, query, filter, sortBy),
-    [data, query, filter, sortBy],
+  // Session-only approval overrides, keyed `${repo}#${index}`; seed values come from the data.
+  const repos = useMemo(
+    () =>
+      data.repos.map((r) =>
+        r.stakeholders
+          ? {
+              ...r,
+              stakeholders: r.stakeholders.map((s, i) => ({
+                ...s,
+                approved: approvals[`${r.repo}#${i}`] ?? s.approved,
+              })),
+            }
+          : r,
+      ),
+    [data, approvals],
   );
+  const stakeholderNames = useMemo(
+    () =>
+      [
+        ...new Set(
+          data.repos.flatMap((r) =>
+            (r.stakeholders ?? []).map((s) => s.name).filter((n): n is string => Boolean(n)),
+          ),
+        ),
+      ].sort((a, b) => a.localeCompare(b)),
+    [data],
+  );
+  const shown = useMemo(() => {
+    const matching = repos.filter(
+      (r) =>
+        (stakeholder === "all" || r.stakeholders?.some((s) => s.name === stakeholder)) &&
+        (approvalFilter === "all" || approvalStatus(r.stakeholders).state === approvalFilter),
+    );
+    return visibleRepos(matching, query, filter, EVENT_SORT);
+  }, [repos, query, filter, stakeholder, approvalFilter]);
   const summary = useMemo(() => dashboardSummary(data.repos), [data]);
   const q = query.trim();
   const eventCount = shown.reduce((s, r) => s + r.events.length, 0);
@@ -177,6 +220,11 @@ export function Dashboard({
     }
   }, [q, filter, shown]);
 
+  function toggleApproval(repo: RepoRecord, index: number) {
+    const key = `${repo.repo}#${index}`;
+    setApprovals((prev) => ({ ...prev, [key]: !(repo.stakeholders?.[index]?.approved ?? false) }));
+  }
+
   function setOpen(repo: string, next: boolean) {
     setOpenRepos((prev) => {
       const copy = new Set(prev);
@@ -184,10 +232,6 @@ export function Dashboard({
       else copy.delete(repo);
       return copy;
     });
-  }
-
-  async function refresh() {
-    await loadWindow(applied ?? draft);
   }
 
   return (
@@ -259,7 +303,21 @@ export function Dashboard({
           className="surf border rounded-md px-3 py-1.5 text-[12.5px] w-52 shrink-0 outline-none focus:ring-2 focus:ring-blue-500/40"
         />
         <label className="flex items-center gap-1.5 text-[12px] txt-2">
-          <span className="whitespace-nowrap">Filter status</span>
+          <span className="whitespace-nowrap">Approve status</span>
+          <select
+            aria-label="Filter by approval status"
+            value={approvalFilter}
+            onChange={(e) => setApprovalFilter(e.target.value as ApprovalFilter)}
+            className="surf border rounded-md px-2 py-1.5 text-[12px] font-medium outline-none focus:ring-2 focus:ring-blue-500/40"
+          >
+            <option value="all">All</option>
+            <option value="none">Not approved</option>
+            <option value="partial">Partially approved</option>
+            <option value="full">Fully approved</option>
+          </select>
+        </label>
+        <label className="flex items-center gap-1.5 text-[12px] txt-2">
+          <span className="whitespace-nowrap">Event status</span>
           <select
             aria-label="Filter by event status"
             value={filter}
@@ -275,42 +333,21 @@ export function Dashboard({
           </select>
         </label>
         <label className="flex items-center gap-1.5 text-[12px] txt-2">
-          <span className="whitespace-nowrap">Sort events</span>
+          <span className="whitespace-nowrap">Stakeholder</span>
           <select
-            aria-label="Sort events within each application"
-            value={sortBy}
-            onChange={(e) => setSortBy(e.target.value as SortBy)}
-            className="surf border rounded-md px-2 py-1.5 text-[12px] font-medium outline-none focus:ring-2 focus:ring-blue-500/40"
+            aria-label="Filter by stakeholder"
+            value={stakeholder}
+            onChange={(e) => setStakeholder(e.target.value)}
+            className="surf border rounded-md px-2 py-1.5 text-[12px] font-medium outline-none focus:ring-2 focus:ring-blue-500/40 max-w-44"
           >
-            <option value="name">Name</option>
-            <option value="volume">Volume</option>
+            <option value="all">All</option>
+            {stakeholderNames.map((name) => (
+              <option key={name} value={name}>
+                {name}
+              </option>
+            ))}
           </select>
         </label>
-        <div className="flex gap-1.5">
-          <button
-            type="button"
-            className="surf border rounded-md px-2.5 py-1.5 text-[12px] font-medium"
-            onClick={() => setOpenRepos(new Set(shown.map((s) => s.repo.repo)))}
-          >
-            Expand all
-          </button>
-          <button
-            type="button"
-            className="surf border rounded-md px-2.5 py-1.5 text-[12px] font-medium"
-            onClick={() => setOpenRepos(new Set())}
-          >
-            Collapse all
-          </button>
-          <button
-            type="button"
-            className="surf border rounded-md px-2.5 py-1.5 text-[12px] font-medium hover:opacity-80 disabled:opacity-40"
-            disabled={busy}
-            aria-busy={busy}
-            onClick={() => void refresh()}
-          >
-            Refresh
-          </button>
-        </div>
       </section>
 
       <div className="flex items-center justify-between gap-3 mb-3">
@@ -320,16 +357,34 @@ export function Dashboard({
             ? ` · ${eventCount} matching event${eventCount === 1 ? "" : "s"}`
             : ""}
         </p>
-        <button
-          type="button"
-          className="surf border rounded-md p-1.5 txt-2 hover:opacity-80"
-          aria-expanded={legendOpen}
-          aria-controls="status-legend"
-          aria-label={legendOpen ? "Hide status legend" : "Show status legend"}
-          onClick={() => setLegendOpen((open) => !open)}
-        >
-          <LegendToggleIcon open={legendOpen} />
-        </button>
+        <div className="flex items-center gap-1.5">
+          <div className="flex gap-1.5">
+            <button
+              type="button"
+              className="surf border rounded-md px-2.5 py-1.5 text-[12px] font-medium"
+              onClick={() => setOpenRepos(new Set(shown.map((s) => s.repo.repo)))}
+            >
+              Expand all
+            </button>
+            <button
+              type="button"
+              className="surf border rounded-md px-2.5 py-1.5 text-[12px] font-medium"
+              onClick={() => setOpenRepos(new Set())}
+            >
+              Collapse all
+            </button>
+          </div>
+          <button
+            type="button"
+            className="surf border rounded-md p-1.5 txt-2 hover:opacity-80"
+            aria-expanded={legendOpen}
+            aria-controls="status-legend"
+            aria-label={legendOpen ? "Hide status legend" : "Show status legend"}
+            onClick={() => setLegendOpen((open) => !open)}
+          >
+            <LegendToggleIcon open={legendOpen} />
+          </button>
+        </div>
       </div>
       <section
         id="status-legend"
@@ -437,7 +492,7 @@ export function Dashboard({
               open={openRepos.has(repo.repo)}
               onToggle={(next) => setOpen(repo.repo, next)}
               onTip={onTip}
-              tolerance={tolerance}
+              onToggleApproval={(index) => toggleApproval(repo, index)}
             />
           ))}
         </main>

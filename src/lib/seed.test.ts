@@ -56,3 +56,49 @@ test("hydrateSeed fills dashboard rollups and leaves volumes empty", () => {
   expect(empty.events).toEqual([]);
   expect(empty.volume30).toBe(0);
 });
+
+test("hydrateSeed carries pillar, team, stakeholders and url when present", () => {
+  const stakeholders = [
+    { name: "Rob Becker", email: "rob@example.com", role: "primary" as const, approved: false },
+    { name: null, email: null, role: "product" as const, approved: false },
+  ];
+  const data = hydrateSeed({
+    repos: [
+      {
+        repo: "wdesk_sdk",
+        pillar: "Frameworks",
+        team: "Frontend Architecture",
+        stakeholders,
+        url: "https://github.com/Workiva/wdesk_sdk",
+        events: [],
+      },
+      { repo: "tasker-ui", team: null, events: [] },
+    ],
+  });
+  expect(data.repos[0]).toMatchObject({
+    pillar: "Frameworks",
+    team: "Frontend Architecture",
+    stakeholders,
+    url: "https://github.com/Workiva/wdesk_sdk",
+  });
+  const bare = data.repos[1]!;
+  expect(bare.stakeholders).toBeUndefined();
+  expect(bare.team).toBeUndefined();
+  expect(bare.pillar).toBeUndefined();
+});
+
+test("every seed repo has one primary-or-none, one product placeholder, and unapproved stakeholders", async () => {
+  const seed = (await Bun.file(seedJsonUrl).json()) as SeedData;
+  for (const r of seed.repos) {
+    const list = r.stakeholders ?? [];
+    expect(list.filter((s) => s.role === "primary").length).toBeLessThanOrEqual(1);
+    const product = list.filter((s) => s.role === "product");
+    expect(product).toHaveLength(1);
+    expect(product[0]).toMatchObject({ name: null, email: null });
+    for (const s of list) {
+      expect(s.approved).toBe(false);
+      if (s.role === "primary") expect(s.email).toContain("@");
+    }
+    if (list.some((s) => s.role === "primary")) expect(list[0]!.role).toBe("primary");
+  }
+});

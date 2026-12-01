@@ -2,6 +2,41 @@
   "repos": [
     {
       "repo": "w_outline",
+      "pillar": "Frameworks",
+      "team": "Frontend Design",
+      "stakeholders": [
+        {
+          "name": "Al Ocampo",
+          "email": "al.ocampo@workiva.com",
+          "role": "primary",
+          "approved": false
+        },
+        {
+          "name": "Rachael Reimanis",
+          "email": null,
+          "role": "developer",
+          "approved": false
+        },
+        {
+          "name": "Dominic Frost",
+          "email": null,
+          "role": "developer",
+          "approved": false
+        },
+        {
+          "name": "Smai Fullerton",
+          "email": null,
+          "role": "developer",
+          "approved": false
+        },
+        {
+          "name": null,
+          "email": null,
+          "role": "product",
+          "approved": false
+        }
+      ],
+      "url": "https://github.com/Workiva/w_outline",
       "events": [
         {
           "name": "Add New Outline Node After",
@@ -252,6 +287,41 @@
     },
     {
       "repo": "wdesk_sdk",
+      "pillar": "Frameworks",
+      "team": "Frontend Architecture",
+      "stakeholders": [
+        {
+          "name": "Rob Becker",
+          "email": "rob.becker@workiva.com",
+          "role": "primary",
+          "approved": false
+        },
+        {
+          "name": "Tod Bachman",
+          "email": null,
+          "role": "developer",
+          "approved": false
+        },
+        {
+          "name": "sorenthompson-wk",
+          "email": null,
+          "role": "developer",
+          "approved": false
+        },
+        {
+          "name": "Matthew Nitschke",
+          "email": null,
+          "role": "developer",
+          "approved": false
+        },
+        {
+          "name": null,
+          "email": null,
+          "role": "product",
+          "approved": false
+        }
+      ],
+      "url": "https://github.com/Workiva/wdesk_sdk",
       "events": [
         {
           "name": "About Workiva",
@@ -690,6 +760,41 @@
     },
     {
       "repo": "w_comments",
+      "pillar": "Reports & Productivity",
+      "team": "Collaboration Tools",
+      "stakeholders": [
+        {
+          "name": "Rachael Reimanis",
+          "email": "rachael.reimanis@workiva.com",
+          "role": "primary",
+          "approved": false
+        },
+        {
+          "name": "Dominic Frost",
+          "email": null,
+          "role": "developer",
+          "approved": false
+        },
+        {
+          "name": "Spencer Cornish",
+          "email": null,
+          "role": "developer",
+          "approved": false
+        },
+        {
+          "name": "justindrolet-wf",
+          "email": null,
+          "role": "developer",
+          "approved": false
+        },
+        {
+          "name": null,
+          "email": null,
+          "role": "product",
+          "approved": false
+        }
+      ],
+      "url": "https://github.com/Workiva/w_comments",
       "events": [
         {
           "name": "Activate Thread Above Or Below",
@@ -929,6 +1034,41 @@
     },
     {
       "repo": "doc_plat_client",
+      "pillar": "Reports & Productivity",
+      "team": "Client Architecture & Extensibility",
+      "stakeholders": [
+        {
+          "name": "Dave Walker",
+          "email": "dave.walker@workiva.com",
+          "role": "primary",
+          "approved": false
+        },
+        {
+          "name": "bender-wk",
+          "email": null,
+          "role": "developer",
+          "approved": false
+        },
+        {
+          "name": "Brett Meyer",
+          "email": null,
+          "role": "developer",
+          "approved": false
+        },
+        {
+          "name": "Dusty Holmes",
+          "email": null,
+          "role": "developer",
+          "approved": false
+        },
+        {
+          "name": null,
+          "email": null,
+          "role": "product",
+          "approved": false
+        }
+      ],
+      "url": "https://github.com/Workiva/doc_plat_client",
       "events": [
         {
           "name": "${actionTypeString} Delete Datatable | Initiated Delete Table | Confirmed Delete Table | Cancelled Delete Table",
@@ -3408,6 +3548,41 @@
     },
     {
       "repo": "xbrl-module",
+      "pillar": "Financial Reporting",
+      "team": "SPEED",
+      "stakeholders": [
+        {
+          "name": "Chris Flores",
+          "email": "chris.flores@workiva.com",
+          "role": "primary",
+          "approved": false
+        },
+        {
+          "name": "Daniel Szopa",
+          "email": null,
+          "role": "developer",
+          "approved": false
+        },
+        {
+          "name": "Brian Neal",
+          "email": null,
+          "role": "developer",
+          "approved": false
+        },
+        {
+          "name": "Dana Oredson",
+          "email": null,
+          "role": "developer",
+          "approved": false
+        },
+        {
+          "name": null,
+          "email": null,
+          "role": "product",
+          "approved": false
+        }
+      ],
+      "url": "https://github.com/Workiva/xbrl-module",
       "events": [
         {
           "name": "Action Validation Message",
@@ -4700,6 +4875,41 @@
     },
     {
       "repo": "graph_app",
+      "pillar": "GRC",
+      "team": "Forms Toolbox",
+      "stakeholders": [
+        {
+          "name": "Randi Cunningham",
+          "email": "randi.cunningham@workiva.com",
+          "role": "primary",
+          "approved": false
+        },
+        {
+          "name": "Lindsey",
+          "email": null,
+          "role": "developer",
+          "approved": false
+        },
+        {
+          "name": "garyingram-wf",
+          "email": null,
+          "role": "developer",
+          "approved": false
+        },
+        {
+          "name": "Matt Sanders",
+          "email": null,
+          "role": "developer",
+          "approved": false
+        },
+        {
+          "name": null,
+          "email": null,
+          "role": "product",
+          "approved": false
+        }
+      ],
+      "url": "https://github.com/Workiva/graph_app",
       "events": [
         {
           "name": "Attribute Result Changed",
@@ -4768,6 +4978,35 @@
     },
     {
       "repo": "home",
+      "pillar": "Frameworks",
+      "team": "Account Security",
+      "stakeholders": [
+        {
+          "name": "Lauren Riley",
+          "email": "lauren.riley@workiva.com",
+          "role": "primary",
+          "approved": false
+        },
+        {
+          "name": "Kyle",
+          "email": null,
+          "role": "developer",
+          "approved": false
+        },
+        {
+          "name": "matthewward-wf",
+          "email": null,
+          "role": "developer",
+          "approved": false
+        },
+        {
+          "name": null,
+          "email": null,
+          "role": "product",
+          "approved": false
+        }
+      ],
+      "url": "https://github.com/Workiva/home",
       "events": [
         {
           "name": "Copy Url",
@@ -4944,6 +5183,41 @@
     },
     {
       "repo": "content_management_sdk",
+      "pillar": "Frameworks",
+      "team": "Account Security",
+      "stakeholders": [
+        {
+          "name": "Lauren Riley",
+          "email": "lauren.riley@workiva.com",
+          "role": "primary",
+          "approved": false
+        },
+        {
+          "name": "hunterbreathat-wk",
+          "email": null,
+          "role": "developer",
+          "approved": false
+        },
+        {
+          "name": "spencerkeene-wk",
+          "email": null,
+          "role": "developer",
+          "approved": false
+        },
+        {
+          "name": "jimhotchkin-wf",
+          "email": null,
+          "role": "developer",
+          "approved": false
+        },
+        {
+          "name": null,
+          "email": null,
+          "role": "product",
+          "approved": false
+        }
+      ],
+      "url": "https://github.com/Workiva/content_management_sdk",
       "events": [
         {
           "name": "Act On Ask AI Menu Item",
@@ -5381,6 +5655,41 @@
     },
     {
       "repo": "graph_ui",
+      "pillar": "GRC",
+      "team": "Forms Toolbox",
+      "stakeholders": [
+        {
+          "name": "Randi Cunningham",
+          "email": "randi.cunningham@workiva.com",
+          "role": "primary",
+          "approved": false
+        },
+        {
+          "name": "Lindsey",
+          "email": null,
+          "role": "developer",
+          "approved": false
+        },
+        {
+          "name": "Matthew Nitschke",
+          "email": null,
+          "role": "developer",
+          "approved": false
+        },
+        {
+          "name": "bender-wk",
+          "email": null,
+          "role": "developer",
+          "approved": false
+        },
+        {
+          "name": null,
+          "email": null,
+          "role": "product",
+          "approved": false
+        }
+      ],
+      "url": "https://github.com/Workiva/graph_ui",
       "events": [
         {
           "name": "Add",
@@ -5683,6 +5992,41 @@
     },
     {
       "repo": "w_landing_page",
+      "pillar": "Frameworks",
+      "team": "Frontend Shell",
+      "stakeholders": [
+        {
+          "name": "Lori Buchanan",
+          "email": "lori.buchanan@workiva.com",
+          "role": "primary",
+          "approved": false
+        },
+        {
+          "name": "Matthew Nitschke",
+          "email": null,
+          "role": "developer",
+          "approved": false
+        },
+        {
+          "name": "Adam Gaudreau",
+          "email": null,
+          "role": "developer",
+          "approved": false
+        },
+        {
+          "name": "Michael Carter",
+          "email": null,
+          "role": "developer",
+          "approved": false
+        },
+        {
+          "name": null,
+          "email": null,
+          "role": "product",
+          "approved": false
+        }
+      ],
+      "url": "https://github.com/Workiva/w_landing_page",
       "events": [
         {
           "name": "Add Landing Page Widget",
@@ -5808,6 +6152,41 @@
     },
     {
       "repo": "grc_testing_client",
+      "pillar": "GRC",
+      "team": "Testing Tools",
+      "stakeholders": [
+        {
+          "name": "Abigail Beets",
+          "email": "abigail.beets@workiva.com",
+          "role": "primary",
+          "approved": false
+        },
+        {
+          "name": "Brandon Rodgers",
+          "email": null,
+          "role": "developer",
+          "approved": false
+        },
+        {
+          "name": "Harsh Patel",
+          "email": null,
+          "role": "developer",
+          "approved": false
+        },
+        {
+          "name": "meganeberle-wk",
+          "email": null,
+          "role": "developer",
+          "approved": false
+        },
+        {
+          "name": null,
+          "email": null,
+          "role": "product",
+          "approved": false
+        }
+      ],
+      "url": "https://github.com/Workiva/grc_testing_client",
       "events": [
         {
           "name": "Testing Matrix General Event V2",
@@ -5822,6 +6201,41 @@
     },
     {
       "repo": "ml_ui_client",
+      "pillar": "AI & Automation",
+      "team": "AI Experiences & Integrations",
+      "stakeholders": [
+        {
+          "name": "Nick DiLabio",
+          "email": "nick.dilabio@workiva.com",
+          "role": "primary",
+          "approved": false
+        },
+        {
+          "name": "erikpetersen-wf",
+          "email": null,
+          "role": "developer",
+          "approved": false
+        },
+        {
+          "name": "nickdilabio-wf",
+          "email": null,
+          "role": "developer",
+          "approved": false
+        },
+        {
+          "name": "matthewward-wf",
+          "email": null,
+          "role": "developer",
+          "approved": false
+        },
+        {
+          "name": null,
+          "email": null,
+          "role": "product",
+          "approved": false
+        }
+      ],
+      "url": "https://github.com/Workiva/ml_ui_client",
       "events": [
         {
           "name": "Cancel Request",
@@ -6205,6 +6619,41 @@
     },
     {
       "repo": "markup",
+      "pillar": "GRC",
+      "team": "Event Horizon (Graph)",
+      "stakeholders": [
+        {
+          "name": "Randi Cunningham",
+          "email": "randi.cunningham@workiva.com",
+          "role": "primary",
+          "approved": false
+        },
+        {
+          "name": "andrewalbers-wf",
+          "email": null,
+          "role": "developer",
+          "approved": false
+        },
+        {
+          "name": "Pat Kujawa",
+          "email": null,
+          "role": "developer",
+          "approved": false
+        },
+        {
+          "name": "stephenbush-wf",
+          "email": null,
+          "role": "developer",
+          "approved": false
+        },
+        {
+          "name": null,
+          "email": null,
+          "role": "product",
+          "approved": false
+        }
+      ],
+      "url": "https://github.com/Workiva/markup",
       "events": [
         {
           "name": "Add Markup",
@@ -6219,6 +6668,41 @@
     },
     {
       "repo": "audit",
+      "pillar": "GRC",
+      "team": "Forms Toolbox",
+      "stakeholders": [
+        {
+          "name": "Randi Cunningham",
+          "email": "randi.cunningham@workiva.com",
+          "role": "primary",
+          "approved": false
+        },
+        {
+          "name": "Matt Sanders",
+          "email": null,
+          "role": "developer",
+          "approved": false
+        },
+        {
+          "name": "Brian Brookes",
+          "email": null,
+          "role": "developer",
+          "approved": false
+        },
+        {
+          "name": "Brandon Rodgers",
+          "email": null,
+          "role": "developer",
+          "approved": false
+        },
+        {
+          "name": null,
+          "email": null,
+          "role": "product",
+          "approved": false
+        }
+      ],
+      "url": "https://github.com/Workiva/audit",
       "events": [
         {
           "name": "Acted On Testing Matrix",
@@ -7143,6 +7627,41 @@
     },
     {
       "repo": "w_labels",
+      "pillar": "Reports & Productivity",
+      "team": "Collaboration Tools",
+      "stakeholders": [
+        {
+          "name": "Rachael Reimanis",
+          "email": "rachael.reimanis@workiva.com",
+          "role": "primary",
+          "approved": false
+        },
+        {
+          "name": "Rachael Reimanis",
+          "email": null,
+          "role": "developer",
+          "approved": false
+        },
+        {
+          "name": "justindrolet-wf",
+          "email": null,
+          "role": "developer",
+          "approved": false
+        },
+        {
+          "name": "Spencer Cornish",
+          "email": null,
+          "role": "developer",
+          "approved": false
+        },
+        {
+          "name": null,
+          "email": null,
+          "role": "product",
+          "approved": false
+        }
+      ],
+      "url": "https://github.com/Workiva/w_labels",
       "events": [
         {
           "name": "Apply All",
@@ -7229,6 +7748,41 @@
     },
     {
       "repo": "w_attachments",
+      "pillar": "GRC",
+      "team": "Event Horizon (Graph)",
+      "stakeholders": [
+        {
+          "name": "Randi Cunningham",
+          "email": "randi.cunningham@workiva.com",
+          "role": "primary",
+          "approved": false
+        },
+        {
+          "name": "paulankenman-wf",
+          "email": null,
+          "role": "developer",
+          "approved": false
+        },
+        {
+          "name": "Nathan Raleigh",
+          "email": null,
+          "role": "developer",
+          "approved": false
+        },
+        {
+          "name": "Chris Hague",
+          "email": null,
+          "role": "developer",
+          "approved": false
+        },
+        {
+          "name": null,
+          "email": null,
+          "role": "product",
+          "approved": false
+        }
+      ],
+      "url": "https://github.com/Workiva/w_attachments",
       "events": [
         {
           "name": "Attachment Drag And Drop",
@@ -7279,6 +7833,41 @@
     },
     {
       "repo": "w_filing",
+      "pillar": "Financial Reporting",
+      "team": "F16 (Filing & Section 16)",
+      "stakeholders": [
+        {
+          "name": "Tyler Drennan",
+          "email": "tyler.drennan@workiva.com",
+          "role": "primary",
+          "approved": false
+        },
+        {
+          "name": "Brian Neal",
+          "email": null,
+          "role": "developer",
+          "approved": false
+        },
+        {
+          "name": "emanisaacks-wf",
+          "email": null,
+          "role": "developer",
+          "approved": false
+        },
+        {
+          "name": "Harry Zumwalt",
+          "email": null,
+          "role": "developer",
+          "approved": false
+        },
+        {
+          "name": null,
+          "email": null,
+          "role": "product",
+          "approved": false
+        }
+      ],
+      "url": "https://github.com/Workiva/w_filing",
       "events": [
         {
           "name": "'Acknowledge Live File'",
@@ -7792,6 +8381,41 @@
     },
     {
       "repo": "w_attachments_client",
+      "pillar": "Reports & Productivity",
+      "team": "Collaboration Tools",
+      "stakeholders": [
+        {
+          "name": "Rachael Reimanis",
+          "email": "rachael.reimanis@workiva.com",
+          "role": "primary",
+          "approved": false
+        },
+        {
+          "name": "Luis Gomez",
+          "email": null,
+          "role": "developer",
+          "approved": false
+        },
+        {
+          "name": "paulankenman-wf",
+          "email": null,
+          "role": "developer",
+          "approved": false
+        },
+        {
+          "name": "justindrolet-wf",
+          "email": null,
+          "role": "developer",
+          "approved": false
+        },
+        {
+          "name": null,
+          "email": null,
+          "role": "product",
+          "approved": false
+        }
+      ],
+      "url": "https://github.com/Workiva/w_attachments_client",
       "events": [
         {
           "name": "Add Reference",
@@ -7914,6 +8538,41 @@
     },
     {
       "repo": "processes_client",
+      "pillar": "AI & Automation",
+      "team": "Processes",
+      "stakeholders": [
+        {
+          "name": "Mike Giasi",
+          "email": "mike.giasi@workiva.com",
+          "role": "primary",
+          "approved": false
+        },
+        {
+          "name": "Jordan Ross",
+          "email": null,
+          "role": "developer",
+          "approved": false
+        },
+        {
+          "name": "Pol Sieira",
+          "email": null,
+          "role": "developer",
+          "approved": false
+        },
+        {
+          "name": "Bryan Rezende",
+          "email": null,
+          "role": "developer",
+          "approved": false
+        },
+        {
+          "name": null,
+          "email": null,
+          "role": "product",
+          "approved": false
+        }
+      ],
+      "url": "https://github.com/Workiva/processes_client",
       "events": [
         {
           "name": "Accept Letter Response",
@@ -8442,6 +9101,35 @@
     },
     {
       "repo": "permissions_editor",
+      "pillar": "Frameworks",
+      "team": "Architecture",
+      "stakeholders": [
+        {
+          "name": "Brady Becker",
+          "email": "brady.becker@workiva.com",
+          "role": "primary",
+          "approved": false
+        },
+        {
+          "name": "Kyle",
+          "email": null,
+          "role": "developer",
+          "approved": false
+        },
+        {
+          "name": "Aisha Evering",
+          "email": null,
+          "role": "developer",
+          "approved": false
+        },
+        {
+          "name": null,
+          "email": null,
+          "role": "product",
+          "approved": false
+        }
+      ],
+      "url": "https://github.com/Workiva/permissions_editor",
       "events": [
         {
           "name": "Add Permissions Advanced",
@@ -8492,6 +9180,41 @@
     },
     {
       "repo": "w_history",
+      "pillar": "Reports & Productivity",
+      "team": "Collaboration Tools",
+      "stakeholders": [
+        {
+          "name": "Rachael Reimanis",
+          "email": "rachael.reimanis@workiva.com",
+          "role": "primary",
+          "approved": false
+        },
+        {
+          "name": "Dominic Frost",
+          "email": null,
+          "role": "developer",
+          "approved": false
+        },
+        {
+          "name": "Rachael Reimanis",
+          "email": null,
+          "role": "developer",
+          "approved": false
+        },
+        {
+          "name": "Spencer Cornish",
+          "email": null,
+          "role": "developer",
+          "approved": false
+        },
+        {
+          "name": null,
+          "email": null,
+          "role": "product",
+          "approved": false
+        }
+      ],
+      "url": "https://github.com/Workiva/w_history",
       "events": [
         {
           "name": "Create Milestone",
@@ -8534,6 +9257,41 @@
     },
     {
       "repo": "admin_client",
+      "pillar": "Frameworks",
+      "team": "Identity Lifecycle",
+      "stakeholders": [
+        {
+          "name": "Bobby Schuchert",
+          "email": "bobby.schuchert@workiva.com",
+          "role": "primary",
+          "approved": false
+        },
+        {
+          "name": "aaronforest-wf",
+          "email": null,
+          "role": "developer",
+          "approved": false
+        },
+        {
+          "name": "bradybecker-wf",
+          "email": null,
+          "role": "developer",
+          "approved": false
+        },
+        {
+          "name": "patrickoconnor-wf",
+          "email": null,
+          "role": "developer",
+          "approved": false
+        },
+        {
+          "name": null,
+          "email": null,
+          "role": "product",
+          "approved": false
+        }
+      ],
+      "url": "https://github.com/Workiva/admin_client",
       "events": [
         {
           "name": "Activity Export Event",
@@ -9108,6 +9866,41 @@
     },
     {
       "repo": "dart-permissions-editor",
+      "pillar": "Frameworks",
+      "team": "Architecture",
+      "stakeholders": [
+        {
+          "name": "Brady Becker",
+          "email": "brady.becker@workiva.com",
+          "role": "primary",
+          "approved": false
+        },
+        {
+          "name": "bradybecker-wf",
+          "email": null,
+          "role": "developer",
+          "approved": false
+        },
+        {
+          "name": "Fred Kneeland",
+          "email": null,
+          "role": "developer",
+          "approved": false
+        },
+        {
+          "name": "Jordaen Graham",
+          "email": null,
+          "role": "developer",
+          "approved": false
+        },
+        {
+          "name": null,
+          "email": null,
+          "role": "product",
+          "approved": false
+        }
+      ],
+      "url": "https://github.com/Workiva/dart-permissions-editor",
       "events": [
         {
           "name": "Edit Permissions Group",
@@ -9167,6 +9960,41 @@
     },
     {
       "repo": "sa-tools-data-modeler",
+      "pillar": "GRC",
+      "team": "Forms Toolbox",
+      "stakeholders": [
+        {
+          "name": "Randi Cunningham",
+          "email": "randi.cunningham@workiva.com",
+          "role": "primary",
+          "approved": false
+        },
+        {
+          "name": "jonathanbae-wk",
+          "email": null,
+          "role": "developer",
+          "approved": false
+        },
+        {
+          "name": "mikebreecher-wf",
+          "email": null,
+          "role": "developer",
+          "approved": false
+        },
+        {
+          "name": "camillemorell-wk",
+          "email": null,
+          "role": "developer",
+          "approved": false
+        },
+        {
+          "name": null,
+          "email": null,
+          "role": "product",
+          "approved": false
+        }
+      ],
+      "url": "https://github.com/Workiva/sa-tools-data-modeler",
       "events": [
         {
           "name": "Create Data Modeler Mapped Type",
@@ -9271,6 +10099,41 @@
     },
     {
       "repo": "language_translator_client",
+      "pillar": "Financial Reporting",
+      "team": "AMS",
+      "stakeholders": [
+        {
+          "name": "Vivian Ross",
+          "email": "vivian.ross@workiva.com",
+          "role": "primary",
+          "approved": false
+        },
+        {
+          "name": "Tim Gilbert",
+          "email": null,
+          "role": "developer",
+          "approved": false
+        },
+        {
+          "name": "Timothy Steward",
+          "email": null,
+          "role": "developer",
+          "approved": false
+        },
+        {
+          "name": "Carson Meyer",
+          "email": null,
+          "role": "developer",
+          "approved": false
+        },
+        {
+          "name": null,
+          "email": null,
+          "role": "product",
+          "approved": false
+        }
+      ],
+      "url": "https://github.com/Workiva/language_translator_client",
       "events": [
         {
           "name": "Delete Glossary",
@@ -9357,6 +10220,41 @@
     },
     {
       "repo": "grc_universe_client",
+      "pillar": "GRC",
+      "team": "Governance",
+      "stakeholders": [
+        {
+          "name": "Mike Henke",
+          "email": "mike.henke@workiva.com",
+          "role": "primary",
+          "approved": false
+        },
+        {
+          "name": "brandonhoeksema-wk",
+          "email": null,
+          "role": "developer",
+          "approved": false
+        },
+        {
+          "name": "simonkoeten-wk",
+          "email": null,
+          "role": "developer",
+          "approved": false
+        },
+        {
+          "name": "Alex Whirley",
+          "email": null,
+          "role": "developer",
+          "approved": false
+        },
+        {
+          "name": null,
+          "email": null,
+          "role": "product",
+          "approved": false
+        }
+      ],
+      "url": "https://github.com/Workiva/grc_universe_client",
       "events": [
         {
           "name": "Graph Db Universe Chip Click",
@@ -9407,6 +10305,41 @@
     },
     {
       "repo": "esg_ui",
+      "pillar": "Sustainability",
+      "team": "Strategy Reporting",
+      "stakeholders": [
+        {
+          "name": "Nikhil Kamat",
+          "email": "nikhil.kamat@workiva.com",
+          "role": "primary",
+          "approved": false
+        },
+        {
+          "name": "Regen Van Walbeek",
+          "email": null,
+          "role": "developer",
+          "approved": false
+        },
+        {
+          "name": "Alan Streit",
+          "email": null,
+          "role": "developer",
+          "approved": false
+        },
+        {
+          "name": "brendanburke-wk",
+          "email": null,
+          "role": "developer",
+          "approved": false
+        },
+        {
+          "name": null,
+          "email": null,
+          "role": "product",
+          "approved": false
+        }
+      ],
+      "url": "https://github.com/Workiva/esg_ui",
       "events": [
         {
           "name": "Create Attachment",
@@ -9646,6 +10579,41 @@
     },
     {
       "repo": "assessments_client",
+      "pillar": "GRC",
+      "team": "Event Horizon (Graph)",
+      "stakeholders": [
+        {
+          "name": "Randi Cunningham",
+          "email": "randi.cunningham@workiva.com",
+          "role": "primary",
+          "approved": false
+        },
+        {
+          "name": "mindeerickson-wf",
+          "email": null,
+          "role": "developer",
+          "approved": false
+        },
+        {
+          "name": "Travis Torline",
+          "email": null,
+          "role": "developer",
+          "approved": false
+        },
+        {
+          "name": "davidevans-wk",
+          "email": null,
+          "role": "developer",
+          "approved": false
+        },
+        {
+          "name": null,
+          "email": null,
+          "role": "product",
+          "approved": false
+        }
+      ],
+      "url": "https://github.com/Workiva/assessments_client",
       "events": [
         {
           "name": "Delete Assessments",
@@ -9723,6 +10691,41 @@
     },
     {
       "repo": "global_search_ui",
+      "pillar": "AI & Automation",
+      "team": "AI Experiences & Integrations",
+      "stakeholders": [
+        {
+          "name": "Nick DiLabio",
+          "email": "nick.dilabio@workiva.com",
+          "role": "primary",
+          "approved": false
+        },
+        {
+          "name": "jimhotchkin-wf",
+          "email": null,
+          "role": "developer",
+          "approved": false
+        },
+        {
+          "name": "spencerkeene-wk",
+          "email": null,
+          "role": "developer",
+          "approved": false
+        },
+        {
+          "name": "hunterbreathat-wk",
+          "email": null,
+          "role": "developer",
+          "approved": false
+        },
+        {
+          "name": null,
+          "email": null,
+          "role": "product",
+          "approved": false
+        }
+      ],
+      "url": "https://github.com/Workiva/global_search_ui",
       "events": [
         {
           "name": "Cancel Pending Filter Changes",
@@ -9848,6 +10851,41 @@
     },
     {
       "repo": "taxonomy-analyzer",
+      "pillar": "Financial Reporting",
+      "team": "SPEED",
+      "stakeholders": [
+        {
+          "name": "Chris Flores",
+          "email": "chris.flores@workiva.com",
+          "role": "primary",
+          "approved": false
+        },
+        {
+          "name": "Dana Oredson",
+          "email": null,
+          "role": "developer",
+          "approved": false
+        },
+        {
+          "name": "Sam Jackson",
+          "email": null,
+          "role": "developer",
+          "approved": false
+        },
+        {
+          "name": "Brian Neal",
+          "email": null,
+          "role": "developer",
+          "approved": false
+        },
+        {
+          "name": null,
+          "email": null,
+          "role": "product",
+          "approved": false
+        }
+      ],
+      "url": "https://github.com/Workiva/taxonomy-analyzer",
       "events": [
         {
           "name": "Bookmarks Cleared",
@@ -10015,6 +11053,41 @@
     },
     {
       "repo": "iam_landing_page",
+      "pillar": "Frameworks",
+      "team": "Architecture",
+      "stakeholders": [
+        {
+          "name": "Brady Becker",
+          "email": "brady.becker@workiva.com",
+          "role": "primary",
+          "approved": false
+        },
+        {
+          "name": "aaronforest-wf",
+          "email": null,
+          "role": "developer",
+          "approved": false
+        },
+        {
+          "name": "olesiathoms-wk",
+          "email": null,
+          "role": "developer",
+          "approved": false
+        },
+        {
+          "name": "bradybecker-wf",
+          "email": null,
+          "role": "developer",
+          "approved": false
+        },
+        {
+          "name": null,
+          "email": null,
+          "role": "product",
+          "approved": false
+        }
+      ],
+      "url": "https://github.com/Workiva/iam_landing_page",
       "events": [
         {
           "name": "Switch Organization",
@@ -10029,6 +11102,41 @@
     },
     {
       "repo": "copy-ui",
+      "pillar": "Reports & Productivity",
+      "team": "Data Sharing",
+      "stakeholders": [
+        {
+          "name": "Jacob Johnson",
+          "email": "jacob.johnson@workiva.com",
+          "role": "primary",
+          "approved": false
+        },
+        {
+          "name": "Braeden Young",
+          "email": null,
+          "role": "developer",
+          "approved": false
+        },
+        {
+          "name": "Justin Rhude",
+          "email": null,
+          "role": "developer",
+          "approved": false
+        },
+        {
+          "name": "dipeekaluitel-wk",
+          "email": null,
+          "role": "developer",
+          "approved": false
+        },
+        {
+          "name": null,
+          "email": null,
+          "role": "product",
+          "approved": false
+        }
+      ],
+      "url": "https://github.com/Workiva/copy-ui",
       "events": [
         {
           "name": "Cancel Copy Ui Modal Result",
@@ -10106,6 +11214,41 @@
     },
     {
       "repo": "cerebral-ui",
+      "pillar": "Data Foundation",
+      "team": "Wdata",
+      "stakeholders": [
+        {
+          "name": "Chris Phillips",
+          "email": "chris.phillips@workiva.com",
+          "role": "primary",
+          "approved": false
+        },
+        {
+          "name": "patrickofriel-wk",
+          "email": null,
+          "role": "developer",
+          "approved": false
+        },
+        {
+          "name": "Andy Riesenbach",
+          "email": null,
+          "role": "developer",
+          "approved": false
+        },
+        {
+          "name": "timbeede-wk",
+          "email": null,
+          "role": "developer",
+          "approved": false
+        },
+        {
+          "name": null,
+          "email": null,
+          "role": "product",
+          "approved": false
+        }
+      ],
+      "url": "https://github.com/Workiva/cerebral-ui",
       "events": [
         {
           "name": "Wdata Import Detail Column Mapping Expand V1",
@@ -10219,6 +11362,32 @@
     },
     {
       "repo": "tasker-ui",
+      "stakeholders": [
+        {
+          "name": "kristinrichards-wk",
+          "email": null,
+          "role": "developer",
+          "approved": false
+        },
+        {
+          "name": "Michael Carter",
+          "email": null,
+          "role": "developer",
+          "approved": false
+        },
+        {
+          "name": "Tom Evans (he/him)",
+          "email": null,
+          "role": "developer",
+          "approved": false
+        },
+        {
+          "name": null,
+          "email": null,
+          "role": "product",
+          "approved": false
+        }
+      ],
       "events": [
         {
           "name": "Click Task Card Button",
@@ -10323,6 +11492,41 @@
     },
     {
       "repo": "request_portal",
+      "pillar": "GRC",
+      "team": "Event Horizon (Graph)",
+      "stakeholders": [
+        {
+          "name": "Randi Cunningham",
+          "email": "randi.cunningham@workiva.com",
+          "role": "primary",
+          "approved": false
+        },
+        {
+          "name": "Travis Torline",
+          "email": null,
+          "role": "developer",
+          "approved": false
+        },
+        {
+          "name": "Jay Udey",
+          "email": null,
+          "role": "developer",
+          "approved": false
+        },
+        {
+          "name": "Brandon Rodgers",
+          "email": null,
+          "role": "developer",
+          "approved": false
+        },
+        {
+          "name": null,
+          "email": null,
+          "role": "product",
+          "approved": false
+        }
+      ],
+      "url": "https://github.com/Workiva/request_portal",
       "events": [
         {
           "name": "Create Request Bulk Creation",
@@ -10355,6 +11559,41 @@
     },
     {
       "repo": "integrated_automations_client",
+      "pillar": "AI & Automation",
+      "team": "Scripting",
+      "stakeholders": [
+        {
+          "name": "Sumanth Shanbhag",
+          "email": "sumanth.shanbhag@workiva.com",
+          "role": "primary",
+          "approved": false
+        },
+        {
+          "name": "chriskearse-wk",
+          "email": null,
+          "role": "developer",
+          "approved": false
+        },
+        {
+          "name": "Jordan Ross",
+          "email": null,
+          "role": "developer",
+          "approved": false
+        },
+        {
+          "name": "Bryan Rezende",
+          "email": null,
+          "role": "developer",
+          "approved": false
+        },
+        {
+          "name": null,
+          "email": null,
+          "role": "product",
+          "approved": false
+        }
+      ],
+      "url": "https://github.com/Workiva/integrated_automations_client",
       "events": [
         {
           "name": "Activate",
@@ -10477,6 +11716,35 @@
     },
     {
       "repo": "sa-tools-xbrl-review",
+      "pillar": "Financial Reporting",
+      "team": "SPEED",
+      "stakeholders": [
+        {
+          "name": "Chris Flores",
+          "email": "chris.flores@workiva.com",
+          "role": "primary",
+          "approved": false
+        },
+        {
+          "name": "Charlie Steenhagen",
+          "email": null,
+          "role": "developer",
+          "approved": false
+        },
+        {
+          "name": "ryanmcnab-wk",
+          "email": null,
+          "role": "developer",
+          "approved": false
+        },
+        {
+          "name": null,
+          "email": null,
+          "role": "product",
+          "approved": false
+        }
+      ],
+      "url": "https://github.com/Workiva/sa-tools-xbrl-review",
       "events": [
         {
           "name": "Taxonomy Review Document Selected V1",
@@ -10536,6 +11804,41 @@
     },
     {
       "repo": "framework_explorer",
+      "pillar": "GRC",
+      "team": "Forms Toolbox",
+      "stakeholders": [
+        {
+          "name": "Randi Cunningham",
+          "email": "randi.cunningham@workiva.com",
+          "role": "primary",
+          "approved": false
+        },
+        {
+          "name": "danieloloughlin-wk",
+          "email": null,
+          "role": "developer",
+          "approved": false
+        },
+        {
+          "name": "jayleeconlin-wk",
+          "email": null,
+          "role": "developer",
+          "approved": false
+        },
+        {
+          "name": "davidkelly-wk",
+          "email": null,
+          "role": "developer",
+          "approved": false
+        },
+        {
+          "name": null,
+          "email": null,
+          "role": "product",
+          "approved": false
+        }
+      ],
+      "url": "https://github.com/Workiva/framework_explorer",
       "events": [
         {
           "name": "Bulk Set Coverage Determination",
@@ -10669,6 +11972,41 @@
     },
     {
       "repo": "section16-client",
+      "pillar": "Financial Reporting",
+      "team": "F16 (Filing & Section 16)",
+      "stakeholders": [
+        {
+          "name": "Tyler Drennan",
+          "email": "tyler.drennan@workiva.com",
+          "role": "primary",
+          "approved": false
+        },
+        {
+          "name": "Tash Dunkel",
+          "email": null,
+          "role": "developer",
+          "approved": false
+        },
+        {
+          "name": "Brian Neal",
+          "email": null,
+          "role": "developer",
+          "approved": false
+        },
+        {
+          "name": "Harry Zumwalt",
+          "email": null,
+          "role": "developer",
+          "approved": false
+        },
+        {
+          "name": null,
+          "email": null,
+          "role": "product",
+          "approved": false
+        }
+      ],
+      "url": "https://github.com/Workiva/section16-client",
       "events": [
         {
           "name": "Add Non Reportable Transaction",
@@ -10716,6 +12054,35 @@
     },
     {
       "repo": "sa-tools-graph-structure",
+      "pillar": "GRC",
+      "team": "Forms Toolbox",
+      "stakeholders": [
+        {
+          "name": "Randi Cunningham",
+          "email": "randi.cunningham@workiva.com",
+          "role": "primary",
+          "approved": false
+        },
+        {
+          "name": "camillemorell-wk",
+          "email": null,
+          "role": "developer",
+          "approved": false
+        },
+        {
+          "name": "jonathanbae-wk",
+          "email": null,
+          "role": "developer",
+          "approved": false
+        },
+        {
+          "name": null,
+          "email": null,
+          "role": "product",
+          "approved": false
+        }
+      ],
+      "url": "https://github.com/Workiva/sa-tools-graph-structure",
       "events": [
         {
           "name": "Graph Structure Button Click V1",
@@ -10802,6 +12169,41 @@
     },
     {
       "repo": "forms",
+      "pillar": "Frameworks",
+      "team": "Frontend Shell",
+      "stakeholders": [
+        {
+          "name": "Lori Buchanan",
+          "email": "lori.buchanan@workiva.com",
+          "role": "primary",
+          "approved": false
+        },
+        {
+          "name": "Kyle",
+          "email": null,
+          "role": "developer",
+          "approved": false
+        },
+        {
+          "name": "Michael Carter",
+          "email": null,
+          "role": "developer",
+          "approved": false
+        },
+        {
+          "name": "Jordan Ross",
+          "email": null,
+          "role": "developer",
+          "approved": false
+        },
+        {
+          "name": null,
+          "email": null,
+          "role": "product",
+          "approved": false
+        }
+      ],
+      "url": "https://github.com/Workiva/forms",
       "events": [
         {
           "name": "Esg Programs Change Widget Filters",
@@ -10825,6 +12227,35 @@
     },
     {
       "repo": "sa-tools-rollforward",
+      "pillar": "GRC",
+      "team": "Forms Toolbox",
+      "stakeholders": [
+        {
+          "name": "Randi Cunningham",
+          "email": "randi.cunningham@workiva.com",
+          "role": "primary",
+          "approved": false
+        },
+        {
+          "name": "jonathanbae-wk",
+          "email": null,
+          "role": "developer",
+          "approved": false
+        },
+        {
+          "name": "sureshrajendran-wk",
+          "email": null,
+          "role": "developer",
+          "approved": false
+        },
+        {
+          "name": null,
+          "email": null,
+          "role": "product",
+          "approved": false
+        }
+      ],
+      "url": "https://github.com/Workiva/sa-tools-rollforward",
       "events": [
         {
           "name": "Roll Forward Bulk Options Commit V2",
@@ -10884,6 +12315,41 @@
     },
     {
       "repo": "binder_experience",
+      "pillar": "Reports & Productivity",
+      "team": "Collaboration Tools",
+      "stakeholders": [
+        {
+          "name": "Rachael Reimanis",
+          "email": "rachael.reimanis@workiva.com",
+          "role": "primary",
+          "approved": false
+        },
+        {
+          "name": "Chrispy Bandrowsky",
+          "email": null,
+          "role": "developer",
+          "approved": false
+        },
+        {
+          "name": "Dominic Frost",
+          "email": null,
+          "role": "developer",
+          "approved": false
+        },
+        {
+          "name": "Laura Schulz",
+          "email": null,
+          "role": "developer",
+          "approved": false
+        },
+        {
+          "name": null,
+          "email": null,
+          "role": "product",
+          "approved": false
+        }
+      ],
+      "url": "https://github.com/Workiva/binder_experience",
       "events": [
         {
           "name": "Create Review",
@@ -10919,6 +12385,29 @@
     },
     {
       "repo": "w_print_press",
+      "pillar": "Financial Reporting",
+      "team": "F16 (Filing & Section 16)",
+      "stakeholders": [
+        {
+          "name": "Tyler Drennan",
+          "email": "tyler.drennan@workiva.com",
+          "role": "primary",
+          "approved": false
+        },
+        {
+          "name": "Derek Olsthoorn",
+          "email": null,
+          "role": "developer",
+          "approved": false
+        },
+        {
+          "name": null,
+          "email": null,
+          "role": "product",
+          "approved": false
+        }
+      ],
+      "url": "https://github.com/Workiva/w_print_press",
       "events": [
         {
           "name": "Cancel Printpress",
@@ -10960,6 +12449,29 @@
     },
     {
       "repo": "sa-tools-data-selections",
+      "pillar": "GRC",
+      "team": "Forms Toolbox",
+      "stakeholders": [
+        {
+          "name": "Randi Cunningham",
+          "email": "randi.cunningham@workiva.com",
+          "role": "primary",
+          "approved": false
+        },
+        {
+          "name": "jonathanbae-wk",
+          "email": null,
+          "role": "developer",
+          "approved": false
+        },
+        {
+          "name": null,
+          "email": null,
+          "role": "product",
+          "approved": false
+        }
+      ],
+      "url": "https://github.com/Workiva/sa-tools-data-selections",
       "events": [
         {
           "name": "Data Selections Bulk Apply V1",
@@ -11045,6 +12557,41 @@
     },
     {
       "repo": "sa-tools-parsing-client",
+      "pillar": "GRC",
+      "team": "Forms Toolbox",
+      "stakeholders": [
+        {
+          "name": "Randi Cunningham",
+          "email": "randi.cunningham@workiva.com",
+          "role": "primary",
+          "approved": false
+        },
+        {
+          "name": "jonathanbae-wk",
+          "email": null,
+          "role": "developer",
+          "approved": false
+        },
+        {
+          "name": "camillemorell-wk",
+          "email": null,
+          "role": "developer",
+          "approved": false
+        },
+        {
+          "name": "brandonhoeksema-wk",
+          "email": null,
+          "role": "developer",
+          "approved": false
+        },
+        {
+          "name": null,
+          "email": null,
+          "role": "product",
+          "approved": false
+        }
+      ],
+      "url": "https://github.com/Workiva/sa-tools-parsing-client",
       "events": [
         {
           "name": "Create Activity",
@@ -11104,6 +12651,41 @@
     },
     {
       "repo": "custom-fields-admin",
+      "pillar": "Data Foundation",
+      "team": "Data Modeling & Extensibility",
+      "stakeholders": [
+        {
+          "name": "Brian Reed",
+          "email": "brian.reed@workiva.com",
+          "role": "primary",
+          "approved": false
+        },
+        {
+          "name": "Taylor Weil",
+          "email": null,
+          "role": "developer",
+          "approved": false
+        },
+        {
+          "name": "sidpitt-wk",
+          "email": null,
+          "role": "developer",
+          "approved": false
+        },
+        {
+          "name": "henryeichten-wk",
+          "email": null,
+          "role": "developer",
+          "approved": false
+        },
+        {
+          "name": null,
+          "email": null,
+          "role": "product",
+          "approved": false
+        }
+      ],
+      "url": "https://github.com/Workiva/custom-fields-admin",
       "events": [
         {
           "name": "Access Manage Groups",
@@ -11150,6 +12732,41 @@
     },
     {
       "repo": "markup_client",
+      "pillar": "GRC",
+      "team": "Event Horizon (Graph)",
+      "stakeholders": [
+        {
+          "name": "Randi Cunningham",
+          "email": "randi.cunningham@workiva.com",
+          "role": "primary",
+          "approved": false
+        },
+        {
+          "name": "Brandon Rodgers",
+          "email": null,
+          "role": "developer",
+          "approved": false
+        },
+        {
+          "name": "Jay Udey",
+          "email": null,
+          "role": "developer",
+          "approved": false
+        },
+        {
+          "name": "Abigail Beets",
+          "email": null,
+          "role": "developer",
+          "approved": false
+        },
+        {
+          "name": null,
+          "email": null,
+          "role": "product",
+          "approved": false
+        }
+      ],
+      "url": "https://github.com/Workiva/markup_client",
       "events": [
         {
           "name": "Viewer Opened From Ready Notification",
@@ -11164,10 +12781,71 @@
     },
     {
       "repo": "app_intelligence_dart",
+      "stakeholders": [
+        {
+          "name": "sebastianmalysa-wf",
+          "email": null,
+          "role": "developer",
+          "approved": false
+        },
+        {
+          "name": "Jay Udey",
+          "email": null,
+          "role": "developer",
+          "approved": false
+        },
+        {
+          "name": "Todd Beckman",
+          "email": null,
+          "role": "developer",
+          "approved": false
+        },
+        {
+          "name": null,
+          "email": null,
+          "role": "product",
+          "approved": false
+        }
+      ],
       "events": []
     },
     {
       "repo": "form_config",
+      "pillar": "GRC",
+      "team": "Event Horizon (Graph)",
+      "stakeholders": [
+        {
+          "name": "Randi Cunningham",
+          "email": "randi.cunningham@workiva.com",
+          "role": "primary",
+          "approved": false
+        },
+        {
+          "name": "amaicawebb-wk",
+          "email": null,
+          "role": "developer",
+          "approved": false
+        },
+        {
+          "name": "mindeerickson-wf",
+          "email": null,
+          "role": "developer",
+          "approved": false
+        },
+        {
+          "name": "Carly Schweigert",
+          "email": null,
+          "role": "developer",
+          "approved": false
+        },
+        {
+          "name": null,
+          "email": null,
+          "role": "product",
+          "approved": false
+        }
+      ],
+      "url": "https://github.com/Workiva/form_config",
       "events": [
         {
           "name": "Add Graph Db Form Configuration",
@@ -11245,6 +12923,32 @@
     },
     {
       "repo": "licensing_api_dart",
+      "stakeholders": [
+        {
+          "name": "aaronforest-wf",
+          "email": null,
+          "role": "developer",
+          "approved": false
+        },
+        {
+          "name": "bradybecker-wf",
+          "email": null,
+          "role": "developer",
+          "approved": false
+        },
+        {
+          "name": "Thomas Maloney",
+          "email": null,
+          "role": "developer",
+          "approved": false
+        },
+        {
+          "name": null,
+          "email": null,
+          "role": "product",
+          "approved": false
+        }
+      ],
       "events": [
         {
           "name": "licensing_role_archived, licensing_role_created, licensing_role_deleted, licensing_role_updated",
@@ -11257,6 +12961,41 @@
     },
     {
       "repo": "publishing_client",
+      "pillar": "Frameworks",
+      "team": "Identity Lifecycle",
+      "stakeholders": [
+        {
+          "name": "Bobby Schuchert",
+          "email": "bobby.schuchert@workiva.com",
+          "role": "primary",
+          "approved": false
+        },
+        {
+          "name": "Teodor Savin",
+          "email": null,
+          "role": "developer",
+          "approved": false
+        },
+        {
+          "name": "andibute-wk",
+          "email": null,
+          "role": "developer",
+          "approved": false
+        },
+        {
+          "name": "Theisen Sanders",
+          "email": null,
+          "role": "developer",
+          "approved": false
+        },
+        {
+          "name": null,
+          "email": null,
+          "role": "product",
+          "approved": false
+        }
+      ],
+      "url": "https://github.com/Workiva/publishing_client",
       "events": [
         {
           "name": "Cancel Install Marketplace Template",
@@ -11325,6 +13064,23 @@
     },
     {
       "repo": "sa-tools-toolbox",
+      "pillar": "GRC",
+      "team": "Forms Toolbox",
+      "stakeholders": [
+        {
+          "name": "Randi Cunningham",
+          "email": "randi.cunningham@workiva.com",
+          "role": "primary",
+          "approved": false
+        },
+        {
+          "name": null,
+          "email": null,
+          "role": "product",
+          "approved": false
+        }
+      ],
+      "url": "https://github.com/Workiva/sa-tools-toolbox",
       "events": [
         {
           "name": "Loaded Database Toolbox",
@@ -11340,6 +13096,41 @@
     },
     {
       "repo": "wdesk_sdk_extensibility",
+      "pillar": "Frameworks",
+      "team": "Frontend Architecture",
+      "stakeholders": [
+        {
+          "name": "Rob Becker",
+          "email": "rob.becker@workiva.com",
+          "role": "primary",
+          "approved": false
+        },
+        {
+          "name": "Matthew Nitschke",
+          "email": null,
+          "role": "developer",
+          "approved": false
+        },
+        {
+          "name": "kirkrichardson-wk",
+          "email": null,
+          "role": "developer",
+          "approved": false
+        },
+        {
+          "name": "Corwin Weber",
+          "email": null,
+          "role": "developer",
+          "approved": false
+        },
+        {
+          "name": null,
+          "email": null,
+          "role": "product",
+          "approved": false
+        }
+      ],
+      "url": "https://github.com/Workiva/wdesk_sdk_extensibility",
       "events": []
     }
   ]

@@ -13,3 +13,18 @@ test("refresh progress names the current batch and how much is done", () => {
   expect(html).toContain("Amplitude · events 1–100 of 400");
   expect(html).toContain("width:25%");
 });
+
+test("header puts Refresh immediately after Apply", () => {
+  const html = renderToString(
+    <VolumeWindowProvider onData={() => {}}>
+      <AppHeader theme="light" onToggleTheme={() => {}} />
+    </VolumeWindowProvider>,
+  );
+  const apply = html.indexOf('aria-label="Apply date window"');
+  const refresh = html.indexOf('aria-label="Refresh volumes"');
+  expect(apply).toBeGreaterThan(-1);
+  expect(refresh).toBeGreaterThan(apply);
+  expect(html.slice(apply, refresh)).not.toContain("<input");
+  expect(html).toContain(">Refresh<");
+  expect(html).toContain('aria-busy="false"');
+});
