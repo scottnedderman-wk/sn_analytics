@@ -1,3 +1,5 @@
+import { tallyEvents } from "./model";
+
 export type EventStatus = "live" | "stale" | "dev_only" | "blocked" | "missing";
 
 export type MigrationEvent = {
@@ -68,19 +70,8 @@ export function statusAfterVolume(
 
 export function recountRepo(repo: RepoRecord): RepoRecord {
   if (repo.total === 0 && repo.events.length === 0) return repo;
-  const counts: Partial<Record<EventStatus, number>> = {};
-  let volume30 = 0;
-  for (const e of repo.events) {
-    counts[e.status] = (counts[e.status] || 0) + 1;
-    volume30 += e.v30 || 0;
-  }
-  return {
-    ...repo,
-    counts,
-    volume30,
-    live: counts.live || 0,
-    total: repo.events.length,
-  };
+  const { counts, volume30, live, total } = tallyEvents(repo.events);
+  return { ...repo, counts, volume30, live, total };
 }
 
 export function applyVolumes(

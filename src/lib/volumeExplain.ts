@@ -73,6 +73,16 @@ export function explainEvent(
   return { kind: "unexplained", diff };
 }
 
+/**
+ * An enabled event needing attention: Amplitude and AppIntel disagree beyond tolerance (even when most
+ * of the gap is one day or Amplitude is empty), or the event is missing or blocked. Disabled events never count.
+ */
+export function isConcernEvent(event: Pick<MigrationEvent, "status" | "disabled">, reason: VolumeReason | undefined): boolean {
+  if (event.disabled) return false;
+  if (event.status === "missing" || event.status === "blocked") return true;
+  return reason !== undefined && reason.kind !== "within" && reason.kind !== "shared";
+}
+
 export function reasonText(reason: VolumeReason): string | null {
   if (reason.kind === "no-amplitude") return "No Amplitude volume";
   if (reason.kind === "one-day") return `Most of the gap is ${reason.day}`;

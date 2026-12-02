@@ -271,3 +271,45 @@ test("cached analysis and example icons are green", () => {
   expect(buttonOpenTag(fresh, "Analyze Open Workspace")).not.toContain("color:var(--st-good-ink)");
   expect(buttonOpenTag(fresh, "Example Open Workspace")).not.toContain("color:var(--st-good-ink)");
 });
+
+test("a disabled event is dimmed and labelled, and offers Enable; enabled rows offer Disable", () => {
+  const row = (ev: MigrationEvent) =>
+    renderDetail(
+      <table>
+        <tbody>
+          <EventRow ev={ev} query="" tolerance={5} reason={null} band="none" shade={0} share="own" sharedDiff={null}
+            extraNames={[]} onExample={() => {}} onInspect={() => {}} onAnalyze={null} onToggleDisabled={() => {}} />
+        </tbody>
+      </table>,
+    );
+  const off = row(event({ disabled: true }));
+  expect(off).toContain('data-disabled="true"');
+  expect(off).toContain("opacity:0.25");
+  expect(off).toContain(">disabled<");
+  expect(off).toContain('aria-label="Enable Clicked Save"');
+  const on = row(event({ disabled: false }));
+  expect(on).not.toContain("data-disabled");
+  expect(on).not.toContain("opacity:0.25");
+  expect(on).toContain('aria-label="Disable Clicked Save"');
+});
+
+test("read-only catalog events (no disabled flag) show no toggle", () => {
+  const html = renderDetail(<AppDetail repo={repo()} onTip={() => {}} />);
+  expect(html).not.toContain('aria-label="Disable ');
+  expect(html).not.toContain('aria-label="Enable ');
+});
+
+test("filter above the table offers All and a Concerns count that skips disabled events", () => {
+  const events = [
+    event({ name: "ok", status: "live", v30: 100, ai30: 100 }),
+    event({ name: "bad", status: "live", v30: 100, ai30: 10 }),
+    event({ name: "gone", status: "missing", v30: 0 }),
+    event({ name: "off", status: "missing", v30: 0, disabled: true }),
+  ];
+  const html = renderDetail(<AppDetail repo={repo({ events, total: 3 })} onTip={() => {}} />);
+  const group = html.indexOf('aria-label="Filter events"');
+  expect(group).toBeGreaterThan(-1);
+  expect(group).toBeLessThan(html.indexOf("<table"));
+  expect(html).toContain(">All<");
+  expect(html).toContain(">Concerns (2)<");
+});

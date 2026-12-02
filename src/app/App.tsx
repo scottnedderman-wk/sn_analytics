@@ -41,7 +41,7 @@ export function AppRoutes({ data, onData, theme, onToggleTheme, onTip }: AppRout
       <Routes>
         <Route element={<AppLayout theme={theme} onToggleTheme={onToggleTheme} />}>
           <Route index element={<Dashboard data={data} onTip={onTip} />} />
-          <Route path="app/:repo" element={<AppPage data={data} onTip={onTip} />} />
+          <Route path="app/:repo" element={<AppPage data={data} onData={onData} onTip={onTip} />} />
           <Route path="*" element={<NotFound message="That page does not exist." />} />
         </Route>
       </Routes>

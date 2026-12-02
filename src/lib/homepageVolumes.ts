@@ -2,7 +2,7 @@ import { statusAfterVolume } from "./amplitudeRefresh";
 import { contractFor, INGEST_LAG_DAYS, ymdUtc } from "./eventCompare";
 import classIdentities from "../data/aiClassIdentities.json" with { type: "json" };
 import type { VolumeDailyRow } from "./eventVolumeCache";
-import { topLiveByVolume, type DashboardData, type EventStatus, type MigrationEvent } from "./model";
+import { tallyEvents, topLiveByVolume, type DashboardData, type MigrationEvent } from "./model";
 import { eachUtcDate, type DayWindow } from "./volumeWindow";
 
 export const HOMEPAGE_VOLUME_DAYS = 30;
@@ -166,23 +166,7 @@ export function applyHomepageVolumes(
       }
       return next;
     });
-    let volume30 = 0;
-    let volume30Ai = 0;
-    const counts: DashboardData["repos"][number]["counts"] = {};
-    for (const e of withSeries) {
-      counts[e.status] = (counts[e.status] || 0) + 1;
-      volume30 += e.v30 || 0;
-      if (e.ai30 != null) volume30Ai += e.ai30;
-    }
-    return {
-      ...repo,
-      events: withSeries,
-      counts,
-      volume30,
-      volume30Ai,
-      live: counts.live || 0,
-      total: withSeries.length,
-    };
+    return { ...repo, events: withSeries, ...tallyEvents(withSeries) };
   });
   return { ...data, volumeAsOf: asOf, volumeWindowDays: 30, volumeRefreshedAt: refreshedAt, repos };
 }
@@ -225,23 +209,7 @@ export function applyVolumeDaily(
       }
       return next;
     });
-    let volume30 = 0;
-    let volume30Ai = 0;
-    const counts: Partial<Record<EventStatus, number>> = {};
-    for (const event of withSeries) {
-      counts[event.status] = (counts[event.status] || 0) + 1;
-      volume30 += event.v30 || 0;
-      if (event.ai30 != null) volume30Ai += event.ai30;
-    }
-    return {
-      ...repo,
-      events: withSeries,
-      counts,
-      volume30,
-      volume30Ai,
-      live: counts.live || 0,
-      total: withSeries.length,
-    };
+    return { ...repo, events: withSeries, ...tallyEvents(withSeries) };
   });
   return {
     ...data,

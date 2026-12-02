@@ -10,6 +10,8 @@ import {
   pctColor,
   repoCompletion,
   sortEvents,
+  tallyEvents,
+  withEventDisabled,
   sortRepoResults,
   sparklinePath,
   approvalStatus,
@@ -221,4 +223,24 @@ test("sortRepoResults orders by name, volume or live percentage", () => {
   expect(names("amp")).toEqual(["a", "c", "b"]);
   expect(names("ai")).toEqual(["c", "b", "a"]); // no AppIntel value goes last
   expect(names("live")).toEqual(["c", "b", "a"]); // 75%, 50%, none
+});
+
+test("disabled events stay listed but are left out of counts, live, total and volumes", () => {
+  const ev = (name: string, status: MigrationEvent["status"], v30: number, over: Partial<MigrationEvent> = {}) => ({
+    ...repo().events[0]!,
+    name,
+    status,
+    v30,
+    ai30: v30 / 2,
+    ...over,
+  });
+  const events = [ev("a", "live", 100), ev("b", "missing", 0), ev("c", "live", 50, { disabled: true })];
+  expect(tallyEvents(events)).toEqual({ counts: { live: 1, missing: 1 }, total: 2, live: 1, volume30: 100, volume30Ai: 50 });
+  const next = withEventDisabled({ ...repo(), events, ...tallyEvents(events) }, "b", true);
+  expect(next.events).toHaveLength(3);
+  expect(next).toMatchObject({ counts: { live: 1 }, total: 1, volume30: 100 });
+  expect(repoCompletion(next)).toMatchObject({ live: 1, scored: 1, pct: 100, unassessable: false });
+  const none = withEventDisabled(withEventDisabled(next, "a", true), "c", true);
+  expect(none.total).toBe(0);
+  expect(repoCompletion(none).unassessable).toBe(false);
 });

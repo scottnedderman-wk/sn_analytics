@@ -3,6 +3,7 @@ import {
   addStakeholder,
   parseStakeholderPatch,
   removeStakeholder,
+  setEventDisabled,
   updateStakeholder,
 } from "@/lib/catalogDb";
 import { readCatalog } from "@/lib/catalogSource";
@@ -31,10 +32,33 @@ async function body(req: Request): Promise<unknown> {
   }
 }
 
+function decodeParam(value: string): string {
+  try {
+    return decodeURIComponent(value);
+  } catch {
+    return value;
+  }
+}
+
 export function catalogRoutes({ sql }: { sql: Bun.SQL | null }) {
   return {
     "/api/catalog": {
       GET: async () => Response.json(await readCatalog()),
+    },
+    "/api/catalog/:repo/events/:eventName": {
+      PATCH: async (req: Request & { params: { repo: string; eventName: string } }) => {
+        if (!sql) return readOnly();
+        const input = (await body(req)) as { disabled?: unknown } | null;
+        if (!input || typeof input.disabled !== "boolean") return bad("disabled must be a boolean");
+        const found = await setEventDisabled(
+          sql,
+          decodeParam(req.params.repo),
+          decodeParam(req.params.eventName),
+          input.disabled,
+          actorFromRequest(req),
+        );
+        return found ? Response.json({ disabled: input.disabled }) : missing();
+      },
     },
     "/api/catalog/:repo/stakeholders": {
       POST: async (req: Request & { params: { repo: string } }) => {

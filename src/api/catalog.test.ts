@@ -20,3 +20,11 @@ test("writes are 503 without a database; reads still serve the seed catalog", as
   const get = await routes["/api/catalog"].GET();
   expect(((await get.json()) as { repos: unknown[] }).repos.length).toBeGreaterThan(0);
 });
+
+test("event disable route is 503 without a database and validates its body", async () => {
+  const routes = catalogRoutes({ sql: null });
+  const patch = routes["/api/catalog/:repo/events/:eventName"].PATCH;
+  const req = (body: string) =>
+    Object.assign(new Request("http://x", { method: "PATCH", body }), { params: { repo: "r", eventName: "Open%20File" } });
+  expect((await patch(req('{"disabled":true}'))).status).toBe(503);
+});

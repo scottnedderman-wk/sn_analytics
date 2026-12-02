@@ -24,6 +24,8 @@ export async function ensureCatalogSchema(sql: Sql): Promise<void> {
     ai_event_exclude jsonb,
     PRIMARY KEY (repo, position)
   )`;
+  // Added after the first release: keeps existing rows (default: enabled).
+  await sql`ALTER TABLE catalog_event ADD COLUMN IF NOT EXISTS disabled boolean NOT NULL DEFAULT false`;
   await sql`CREATE TABLE IF NOT EXISTS catalog_stakeholder (
     id bigserial PRIMARY KEY,
     repo text NOT NULL REFERENCES catalog_repo(repo) ON DELETE CASCADE,
@@ -81,6 +83,7 @@ type EventRow = {
   ai_action: string | null;
   ai_event: string | null;
   ai_event_exclude: string[] | string | null;
+  disabled: boolean;
 };
 type StakeholderRow = {
   id: number | string;
@@ -97,7 +100,7 @@ function json<T>(value: T | string): T {
 
 export async function loadSeedFromPg(sql: Sql): Promise<SeedData> {
   const repos = (await sql`SELECT repo, pillar, team, url FROM catalog_repo ORDER BY position`) as RepoRow[];
-  const events = (await sql`SELECT repo, name, legacy, status, ai_category, ai_action, ai_event, ai_event_exclude
+  const events = (await sql`SELECT repo, name, legacy, status, ai_category, ai_action, ai_event, ai_event_exclude, disabled
     FROM catalog_event ORDER BY repo, position`) as EventRow[];
   const people = (await sql`SELECT id, repo, name, email, role, approved
     FROM catalog_stakeholder ORDER BY repo, position, id`) as StakeholderRow[];
@@ -109,6 +112,7 @@ export async function loadSeedFromPg(sql: Sql): Promise<SeedData> {
       name: e.name,
       legacy: json<string[]>(e.legacy),
       status: e.status,
+      disabled: e.disabled,
       ...(e.ai_category ? { aiCategory: e.ai_category } : {}),
       ...(e.ai_action ? { aiAction: e.ai_action } : {}),
       ...(e.ai_event ? { aiEvent: e.ai_event } : {}),
@@ -231,6 +235,30 @@ export async function removeStakeholder(sql: Sql, repo: string, id: number, acto
       RETURNING name, email, role, approved`) as Omit<StakeholderRow, "id" | "repo">[];
     if (!gone) return false;
     await logChange(tx, repo, actor, "remove_stakeholder", { id, ...gone });
+    return true;
+  });
+}
+
+/** Disables or re-enables one event of a repo. Returns false when the repo has no such event. */
+export async function setEventDisabled(
+  sql: Sql,
+  repo: string,
+  eventName: string,
+  disabled: boolean,
+  actor: string,
+): Promise<boolean> {
+  return sql.begin(async (tx) => {
+    const rows = (await tx`UPDATE catalog_event SET disabled = ${disabled}
+      WHERE repo = ${repo} AND name = ${eventName} AND disabled <> ${disabled}
+      RETURNING position`) as { position: number }[];
+    if (rows.length === 0) {
+      // Already in the requested state counts as success; an unknown event does not.
+      const [exists] = (await tx`SELECT 1 AS one FROM catalog_event WHERE repo = ${repo} AND name = ${eventName} LIMIT 1`) as {
+        one: number;
+      }[];
+      return Boolean(exists);
+    }
+    await logChange(tx, repo, actor, disabled ? "disable_event" : "enable_event", { event: eventName });
     return true;
   });
 }

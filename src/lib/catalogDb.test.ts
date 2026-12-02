@@ -6,6 +6,7 @@ import {
   loadSeedFromPg,
   parseStakeholderPatch,
   removeStakeholder,
+  setEventDisabled,
   updateStakeholder,
 } from "./catalogDb";
 import { seedJsonUrl } from "./dataPath";
@@ -39,7 +40,7 @@ pg("import is one-time and round-trips the whole seed catalog", async () => {
   expect(await importSeedIfEmpty(sql, seed)).toBe(true);
   expect(await importSeedIfEmpty(sql, seed)).toBe(false);
   const loaded = await loadSeedFromPg(sql);
-  const strip = (d: unknown) => JSON.parse(JSON.stringify(d, (k, v) => (k === "id" ? undefined : v)));
+  const strip = (d: unknown) => JSON.parse(JSON.stringify(d, (k, v) => (k === "id" || (k === "disabled" && v === false) ? undefined : v)));
   const norm = (d: SeedData) => ({ repos: d.repos.map((r) => ({ ...r, team: r.team ?? null })) });
   expect(strip(loaded)).toEqual(strip(norm(seed)));
   expect(loaded.repos.every((r) => r.stakeholders?.every((s) => typeof s.id === "number") ?? true)).toBe(true);
@@ -70,4 +71,25 @@ pg("update, add and remove stakeholders, each logged", async () => {
     actor: string;
   }[];
   expect(log.map((l) => l.action)).toEqual(["update_stakeholder", "add_stakeholder", "remove_stakeholder"]);
+});
+
+pg("disabling an event is persisted, logged, idempotent, and survives re-running the schema", async () => {
+  const repo = (await loadSeedFromPg(sql)).repos.find((r) => r.events.length > 1)!;
+  const [first, second] = repo.events;
+  expect(first!.disabled).toBe(false);
+
+  expect(await setEventDisabled(sql, repo.repo, first!.name, true, "tester")).toBe(true);
+  expect(await setEventDisabled(sql, repo.repo, first!.name, true, "tester")).toBe(true);
+  expect(await setEventDisabled(sql, repo.repo, "No Such Event", true, "tester")).toBe(false);
+  expect(await setEventDisabled(sql, "no-such-repo", first!.name, true, "tester")).toBe(false);
+
+  await ensureCatalogSchema(sql);
+  const events = (await loadSeedFromPg(sql)).repos.find((r) => r.repo === repo.repo)!.events;
+  expect(events.find((e) => e.name === first!.name)?.disabled).toBe(true);
+  expect(events.find((e) => e.name === second!.name)?.disabled).toBe(false);
+
+  expect(await setEventDisabled(sql, repo.repo, first!.name, false, "tester")).toBe(true);
+  const log = (await sql`SELECT action FROM catalog_change
+    WHERE actor = 'tester' AND action LIKE '%_event' ORDER BY id`) as { action: string }[];
+  expect(log.map((l) => l.action)).toEqual(["disable_event", "enable_event"]);
 });

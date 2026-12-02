@@ -11,7 +11,7 @@ export type StakeholderInput = {
 const url = (repo: string, id?: number) =>
   withBase(`/api/catalog/${encodeURIComponent(repo)}/stakeholders${id === undefined ? "" : `/${id}`}`);
 
-async function send(method: string, target: string, body?: StakeholderInput): Promise<Response> {
+async function send(method: string, target: string, body?: StakeholderInput | { disabled: boolean }): Promise<Response> {
   const res = await fetch(target, {
     method,
     headers: { "Content-Type": "application/json" },
@@ -22,6 +22,14 @@ async function send(method: string, target: string, body?: StakeholderInput): Pr
     throw new Error(message?.error ?? `Request failed (${res.status})`);
   }
   return res;
+}
+
+export async function setEventDisabled(repo: string, eventName: string, disabled: boolean): Promise<void> {
+  await send(
+    "PATCH",
+    withBase(`/api/catalog/${encodeURIComponent(repo)}/events/${encodeURIComponent(eventName)}`),
+    { disabled },
+  );
 }
 
 export async function createStakeholder(repo: string, input: StakeholderInput): Promise<RepoStakeholder> {

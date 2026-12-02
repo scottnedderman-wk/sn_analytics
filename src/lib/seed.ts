@@ -18,6 +18,8 @@ export type SeedEvent = {
   aiAction?: string;
   aiEvent?: string;
   aiEventExclude?: string[];
+  /** Present only for the database-backed catalog; true events are excluded from KPIs. */
+  disabled?: boolean;
 };
 
 export type SeedRepo = {
@@ -46,6 +48,7 @@ function hydrateEvent(event: SeedEvent): MigrationEvent {
     amp_count: null,
     ss_error: "",
     queried: 0,
+    ...(event.disabled !== undefined ? { disabled: event.disabled } : {}),
     ...(event.aiCategory ? { aiCategory: event.aiCategory } : {}),
     ...(event.aiAction ? { aiAction: event.aiAction } : {}),
     ...(event.aiEvent ? { aiEvent: event.aiEvent } : {}),

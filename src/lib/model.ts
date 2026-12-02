@@ -21,6 +21,11 @@ export type MigrationEvent = {
   aiEventExclude?: string[];
   ai30?: number | null;
   aiSeries30?: number[];
+  /**
+   * Set by the database-backed catalog (true = excluded from KPIs and volume totals). Absent for the
+   * read-only file catalog, which is how the UI knows not to offer the toggle.
+   */
+  disabled?: boolean;
 };
 
 export type StakeholderRole = "primary" | "developer" | "product";
@@ -61,6 +66,30 @@ export function primaryStakeholder(repo: { stakeholders?: RepoStakeholder[] }): 
   return repo.stakeholders?.find((s) => s.role === "primary");
 }
 
+export type EventTally = {
+  counts: Partial<Record<EventStatus, number>>;
+  total: number;
+  live: number;
+  volume30: number;
+  volume30Ai: number;
+};
+
+/** Status counts and volume totals for a repo. Disabled events are shown but never counted. */
+export function tallyEvents(events: MigrationEvent[]): EventTally {
+  const counts: Partial<Record<EventStatus, number>> = {};
+  let volume30 = 0;
+  let volume30Ai = 0;
+  let total = 0;
+  for (const e of events) {
+    if (e.disabled) continue;
+    total++;
+    counts[e.status] = (counts[e.status] || 0) + 1;
+    volume30 += e.v30 || 0;
+    if (e.ai30 != null) volume30Ai += e.ai30;
+  }
+  return { counts, total, live: counts.live || 0, volume30, volume30Ai };
+}
+
 export type RepoRecord = {
   repo: string;
   pillar?: string;
@@ -78,6 +107,12 @@ export type RepoRecord = {
   inv_mapped: number;
   inv_unmapped: number;
 };
+
+/** The repo with one event disabled or re-enabled and its KPI totals recomputed. */
+export function withEventDisabled(repo: RepoRecord, eventName: string, disabled: boolean): RepoRecord {
+  const events = repo.events.map((e) => (e.name === eventName ? { ...e, disabled } : e));
+  return { ...repo, events, ...tallyEvents(events) };
+}
 
 export type DashboardData = {
   provenance: string;
@@ -209,9 +244,14 @@ export function sortRepoResults<T extends { repo: RepoRecord }>(items: T[], by: 
   });
 }
 
+/** No mapped events. A repo whose events are all disabled still has a mapping, so it is assessable. */
+export function isUnassessable(r: RepoRecord): boolean {
+  return r.total === 0 && !r.events.some((e) => e.disabled);
+}
+
 export function dashboardSummary(repos: RepoRecord[]) {
   const tracked = repos.length;
-  const unassessable = repos.filter((r) => r.total === 0).length;
+  const unassessable = repos.filter(isUnassessable).length;
   const applications = tracked - unassessable;
   const mapped = repos.reduce((s, r) => s + r.total, 0);
   const live = repos.reduce((s, r) => s + (r.counts.live || 0), 0);
@@ -248,7 +288,7 @@ export function repoCompletion(r: RepoRecord): {
     missing,
     scored,
     pct: scored ? Math.round((live / scored) * 100) : null,
-    unassessable: r.total === 0,
+    unassessable: isUnassessable(r),
   };
 }
 

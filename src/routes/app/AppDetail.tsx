@@ -7,6 +7,7 @@ import {
   explainEvent,
   explainSummary,
   groupRelatedEvents,
+  isConcernEvent,
   reasonText,
   type DayVolume,
   type GroupBand,
@@ -20,14 +21,27 @@ import {
   pctColor,
   repoCompletion,
   sortEvents,
+  withEventDisabled,
   type MigrationEvent,
   type RepoRecord,
 } from "@/lib/model";
-import { AnalyzeIcon, Badge, ExampleIcon, Highlight, InternalLink, MagnifyIcon, Meter, UnassessableNote } from "@/components/ui";
+import {
+  AnalyzeIcon,
+  Badge,
+  DisableIcon,
+  EnableIcon,
+  ExampleIcon,
+  Highlight,
+  InternalLink,
+  MagnifyIcon,
+  Meter,
+  UnassessableNote,
+} from "@/components/ui";
 import { EventAnalysisModal } from "./EventAnalysisModal";
 import { EventCompareModal } from "./EventCompareModal";
 import { EventExampleModal } from "./EventExampleModal";
 import { withBase } from "@/lib/basePath";
+import { setEventDisabled } from "@/routes/dashboard/catalogApi";
 
 export function GitHubLine({
   repo,
@@ -76,6 +90,22 @@ function iconBtnClass(disabled: boolean): string {
   return `inline-flex items-center justify-center rounded p-1 ${disabled ? "opacity-40" : "hover:opacity-70"}`;
 }
 
+/** Selected filters are filled in blue; an unselected Concerns filter with hits is amber so it draws the eye. */
+function filterStyle(selected: boolean, alert: boolean): React.CSSProperties {
+  if (selected) {
+    const tone = alert ? "warning" : "info";
+    return {
+      borderColor: `var(--st-${tone})`,
+      color: `var(--st-${tone}-ink)`,
+      background: `color-mix(in srgb, var(--st-${tone}) 8%, transparent)`,
+      fontWeight: 700,
+    };
+  }
+  return alert
+    ? { borderColor: "var(--st-warning)", color: "var(--st-warning-ink)" }
+    : { borderColor: "var(--grid)", color: "var(--text-secondary)" };
+}
+
 export function EventRow({
   ev,
   query,
@@ -91,6 +121,7 @@ export function EventRow({
   onExample,
   onInspect,
   onAnalyze,
+  onToggleDisabled = null,
 }: {
   ev: MigrationEvent;
   query: string;
@@ -106,7 +137,10 @@ export function EventRow({
   onExample: () => void;
   onInspect: () => void;
   onAnalyze: (() => void) | null;
+  /** Null when the catalog is read-only (no database), which hides the toggle. */
+  onToggleDisabled?: (() => void) | null;
 }) {
+  const dim = ev.disabled ? { opacity: 0.25 } : undefined;
   const ampVol = ev.v30 > 0 ? fmt(ev.v30) : ev.dev30 > 0 ? `${fmt(ev.dev30)} (dev)` : "—";
   const aiVol = ev.ai30 == null ? "—" : fmt(ev.ai30);
   const diff = share === "lead" ? sharedDiff : share === "own" ? ampAiDiffPct(ev.v30, ev.ai30) : null;
@@ -117,15 +151,21 @@ export function EventRow({
     <tr
       className={band === "middle" || band === "end" ? undefined : "border-t"}
       data-group={band}
+      data-disabled={ev.disabled ? "true" : undefined}
       style={{
         borderColor: "var(--grid)",
         background: band === "none" ? undefined : bandFill(shade),
       }}
     >
-      <td className="py-1.5 pr-3 align-top">
+      <td className="py-1.5 pr-3 align-top" style={dim}>
         <span className="font-medium">
           <Highlight text={ev.name} query={query} />
         </span>
+        {ev.disabled ? (
+          <span className="txt-3 text-[10.5px] ml-1" title="Excluded from live KPIs and volume totals">
+            disabled
+          </span>
+        ) : null}
         {tmpl ? (
           <span
             className="txt-3 text-[10.5px] ml-1"
@@ -135,8 +175,10 @@ export function EventRow({
           </span>
         ) : null}
       </td>
-      <td className="py-1.5 pr-3 align-top text-right tabular-nums whitespace-nowrap">{ampVol}</td>
-      <td className="py-1.5 pr-3 align-top txt-3 font-mono text-[11px]">
+      <td className="py-1.5 pr-3 align-top text-right tabular-nums whitespace-nowrap" style={dim}>
+        {ampVol}
+      </td>
+      <td className="py-1.5 pr-3 align-top txt-3 font-mono text-[11px]" style={dim}>
         {share === "rest" && appIntel.length === 0
           ? null
           : appIntel.length === 0
@@ -147,10 +189,10 @@ export function EventRow({
                 </span>
               ))}
       </td>
-      <td className="py-1.5 pr-3 align-top text-right tabular-nums whitespace-nowrap">
+      <td className="py-1.5 pr-3 align-top text-right tabular-nums whitespace-nowrap" style={dim}>
         {share === "rest" ? null : aiVol}
       </td>
-      <td className="py-1.5 pr-3 align-top text-right">
+      <td className="py-1.5 pr-3 align-top text-right" style={dim}>
         {share === "rest" ? null : (
           <span className="tabular-nums whitespace-nowrap" style={tone ? { color: DIFF_INK[tone] } : undefined}>
             {diff == null ? "—" : `${diff}%`}
@@ -162,7 +204,7 @@ export function EventRow({
           </span>
         ) : null}
       </td>
-      <td className="py-1.5 pr-3 align-top">
+      <td className="py-1.5 pr-3 align-top" style={dim}>
         <Badge status={ev.status} />
       </td>
       <td className="py-1.5 align-top text-right whitespace-nowrap">
@@ -189,6 +231,21 @@ export function EventRow({
           >
             <ExampleIcon />
           </button>
+          {onToggleDisabled ? (
+            <button
+              type="button"
+              className={iconBtnClass(false)}
+              aria-label={`${ev.disabled ? "Enable" : "Disable"} ${ev.name}`}
+              title={
+                ev.disabled
+                  ? "Count this event in live KPIs and volume totals again"
+                  : "Disable: keep it listed but leave it out of live KPIs and volume totals"
+              }
+              onClick={onToggleDisabled}
+            >
+              {ev.disabled ? <EnableIcon /> : <DisableIcon />}
+            </button>
+          ) : null}
           <button
             type="button"
             className={iconBtnClass(false)}
@@ -215,6 +272,7 @@ function EventTable({
   onExample,
   onInspect,
   onAnalyze,
+  onToggleDisabled,
 }: {
   repo: RepoRecord;
   events: MigrationEvent[];
@@ -226,6 +284,7 @@ function EventTable({
   onExample: (ev: MigrationEvent) => void;
   onInspect: (ev: MigrationEvent) => void;
   onAnalyze: (ev: MigrationEvent) => void;
+  onToggleDisabled: (ev: MigrationEvent) => void;
 }) {
   return (
     <div className="overflow-x-auto">
@@ -284,6 +343,7 @@ function EventTable({
                 onExample={() => onExample(e)}
                 onInspect={() => onInspect(e)}
                 onAnalyze={explanation?.kind === "unexplained" ? () => onAnalyze(e) : null}
+                onToggleDisabled={e.disabled === undefined ? null : () => onToggleDisabled(e)}
               />
             );
           })}
@@ -301,9 +361,12 @@ function EventTable({
 export function AppDetail({
   repo: r,
   onTip,
+  onRepo = () => {},
 }: {
   repo: RepoRecord;
   onTip: (text: string | null, e?: MouseEvent) => void;
+  /** Receives the repo after an event is disabled or re-enabled, so the page and KPIs update. */
+  onRepo?: (repo: RepoRecord) => void;
 }) {
   const { tolerance, applied } = useVolumeWindow();
   const { live, scored, pct, unassessable } = repoCompletion(r);
@@ -315,6 +378,19 @@ export function AppDetail({
   const [daily, setDaily] = useState<Array<{ eventName: string; source: "amp" | "ai"; day: string; count: number }>>([]);
   const [cachedAnalyses, setCachedAnalyses] = useState<ReadonlySet<string>>(new Set());
   const [cachedExamples, setCachedExamples] = useState<ReadonlySet<string>>(new Set());
+  const [view, setView] = useState<"all" | "concerns">("all");
+  const [toggleError, setToggleError] = useState<string | null>(null);
+
+  async function toggleDisabled(ev: MigrationEvent) {
+    const next = !ev.disabled;
+    setToggleError(null);
+    try {
+      await setEventDisabled(r.repo, ev.name, next);
+      onRepo(withEventDisabled(r, ev.name, next));
+    } catch (err) {
+      setToggleError(err instanceof Error ? err.message : String(err));
+    }
+  }
 
   useEffect(() => {
     if (!applied) {
@@ -379,7 +455,11 @@ export function AppDetail({
     }
     return map;
   }, [events, daily, applied, tolerance]);
-  const summary = explainSummary(explainCounts([...reasons.values()]));
+  const concerns = events.filter((e) => isConcernEvent(e, reasons.get(`${e.name}|${e.legacy.join(",")}`)));
+  const shownEvents = view === "concerns" ? concerns : events;
+  const summary = explainSummary(
+    explainCounts(events.filter((e) => !e.disabled).map((e) => reasons.get(`${e.name}|${e.legacy.join(",")}`)!)),
+  );
 
   useEffect(() => {
     setContributors([]);
@@ -432,22 +512,49 @@ export function AppDetail({
           )}
         </div>
       </header>
+      {toggleError ? (
+        <p role="alert" className="text-[12px] mb-2" style={{ color: "var(--st-critical-ink)" }}>
+          {toggleError}
+        </p>
+      ) : null}
       <section className="surf border rounded-lg px-4 py-3">
         {unassessable ? (
           <UnassessableNote />
         ) : (
-          <EventTable
-            repo={r}
-            events={events}
-            query=""
-            tolerance={tolerance}
-            reasons={reasons}
-            cachedAnalyses={cachedAnalyses}
-            cachedExamples={cachedExamples}
-            onExample={setSampling}
-            onInspect={setInspecting}
-            onAnalyze={setAnalyzing}
-          />
+          <>
+            <div role="group" aria-label="Filter events" className="flex gap-3 mb-2">
+              {(
+                [
+                  ["all", "All"],
+                  ["concerns", `Concerns (${concerns.length})`],
+                ] as const
+              ).map(([key, label]) => (
+                <button
+                  key={key}
+                  type="button"
+                  aria-pressed={view === key}
+                  className="rounded-md border px-2.5 py-1 text-[12px] font-medium hover:opacity-80"
+                  style={filterStyle(view === key, key === "concerns" && concerns.length > 0)}
+                  onClick={() => setView(key)}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+            <EventTable
+              repo={r}
+              events={shownEvents}
+              query=""
+              tolerance={tolerance}
+              reasons={reasons}
+              cachedAnalyses={cachedAnalyses}
+              cachedExamples={cachedExamples}
+              onExample={setSampling}
+              onInspect={setInspecting}
+              onAnalyze={setAnalyzing}
+              onToggleDisabled={(ev) => void toggleDisabled(ev)}
+            />
+          </>
         )}
       </section>
       {sampling ? (

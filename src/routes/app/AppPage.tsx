@@ -6,9 +6,11 @@ import { AppDetail } from "./AppDetail";
 
 export function AppPage({
   data,
+  onData = () => {},
   onTip,
 }: {
   data: DashboardData;
+  onData?: (data: DashboardData) => void;
   onTip: (text: string | null, e?: MouseEvent) => void;
 }) {
   const { repo } = useParams();
@@ -17,5 +19,11 @@ export function AppPage({
   if (!detail) {
     return <NotFound message={`No application named “${name}” is in this report.`} />;
   }
-  return <AppDetail repo={detail} onTip={onTip} />;
+  return (
+    <AppDetail
+      repo={detail}
+      onTip={onTip}
+      onRepo={(next) => onData({ ...data, repos: data.repos.map((r) => (r.repo === next.repo ? next : r)) })}
+    />
+  );
 }

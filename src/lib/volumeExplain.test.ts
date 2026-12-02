@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 import type { MigrationEvent } from "./model";
-import { explainCounts, explainEvent, explainSummary, groupRelatedEvents, reasonText, sharedAmpDiff } from "./volumeExplain";
+import { explainCounts, explainEvent, explainSummary, groupRelatedEvents, isConcernEvent, reasonText, sharedAmpDiff } from "./volumeExplain";
 
 function event(over: Partial<MigrationEvent> = {}): MigrationEvent {
   return {
@@ -83,4 +83,17 @@ test("summary counts the rows that still need analysis", () => {
   const counts = explainCounts([shared, missing, open]);
   expect(counts).toEqual({ shared: 1, oneDay: 0, noAmplitude: 1, unexplained: 1 });
   expect(explainSummary(counts)).toBe("1 shared identity · 1 no Amplitude volume · 1 unexplained");
+});
+
+test("concern events: out of tolerance or missing/blocked, never disabled or within/shared", () => {
+  const ev = (status: MigrationEvent["status"], disabled?: boolean) => ({ status, ...(disabled ? { disabled } : {}) });
+  expect(isConcernEvent(ev("live"), { kind: "unexplained", diff: 40 })).toBe(true);
+  expect(isConcernEvent(ev("live"), { kind: "one-day", day: "2026-08-20" })).toBe(true);
+  expect(isConcernEvent(ev("live"), { kind: "no-amplitude" })).toBe(true);
+  expect(isConcernEvent(ev("missing"), { kind: "within" })).toBe(true);
+  expect(isConcernEvent(ev("blocked"), undefined)).toBe(true);
+  expect(isConcernEvent(ev("live"), { kind: "within" })).toBe(false);
+  expect(isConcernEvent(ev("live"), { kind: "shared", others: ["x"], combinedDiff: 1 })).toBe(false);
+  expect(isConcernEvent(ev("live", true), { kind: "unexplained", diff: 40 })).toBe(false);
+  expect(isConcernEvent(ev("missing", true), undefined)).toBe(false);
 });
