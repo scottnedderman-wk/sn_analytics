@@ -427,6 +427,7 @@ test("refreshHomepageData reports progress and fetches one day batch at a time",
       window: { start: "2026-08-17", end: "2026-08-18" },
       readData: () => data,
       daysPerStatement: 1,
+      concurrency: 1,
       credsFromEnv: () => ({ pat: "tok" }),
       fetchImpl: async () => {
         calls += 1;
@@ -491,8 +492,68 @@ test("refreshHomepageData does not mark days fetched when Snowflake fails", asyn
         now: () => new Date("2026-08-20T16:00:00Z"),
       }),
     ).rejects.toThrow();
+    // The source whose statement failed stays unfetched. App Intel has no identities here, so it ran
+    // alongside and legitimately completed.
     expect(await missingVolumeDays(db, "amp", window)).toEqual(["2026-08-17", "2026-08-18"]);
-    expect(await missingVolumeDays(db, "ai", window)).toEqual(["2026-08-17", "2026-08-18"]);
+  } finally {
+    await db.close();
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("refreshHomepageData runs Amplitude and App Intel statements at the same time", async () => {
+  const { dir, db } = await tmpDb();
+  try {
+    const event = (name: string, extra: object = {}) => ({
+      name,
+      legacy: [],
+      status: "live" as const,
+      v30: 0,
+      v365: 0,
+      dev30: 0,
+      merged: false,
+      pr: null,
+      amp_count: null,
+      ss_error: "",
+      queried: 0,
+      ...extra,
+    });
+    const data: DashboardData = {
+      provenance: "t",
+      repos: [
+        {
+          repo: "r",
+          events: [event("A", { aiCategory: "shell", aiAction: "x" })],
+          counts: { live: 1 },
+          total: 1,
+          live: 1,
+          volume30: 0,
+          sources: [],
+          prs: [],
+          inv_mapped: 0,
+          inv_unmapped: 0,
+        },
+      ],
+    };
+    let inFlight = 0;
+    let peak = 0;
+    await refreshHomepageData({
+      db,
+      window: { start: "2026-08-17", end: "2026-08-18" },
+      readData: () => data,
+      credsFromEnv: () => ({ pat: "tok" }),
+      fetchImpl: async () => {
+        inFlight += 1;
+        peak = Math.max(peak, inFlight);
+        await Bun.sleep(20);
+        inFlight -= 1;
+        return Response.json({ data: [] });
+      },
+      now: () => new Date("2026-08-20T16:00:00Z"),
+    });
+    expect(peak).toBe(2);
+    expect(await missingVolumeDays(db, "amp", { start: "2026-08-17", end: "2026-08-18" })).toEqual([]);
+    expect(await missingVolumeDays(db, "ai", { start: "2026-08-17", end: "2026-08-18" })).toEqual([]);
   } finally {
     await db.close();
     rmSync(dir, { recursive: true, force: true });

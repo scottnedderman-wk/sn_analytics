@@ -246,6 +246,17 @@ ORDER BY 4`;
 
 /** Days per Snowflake statement. Each statement covers every mapped event, so a one-day refresh is 2 statements. */
 export const REFRESH_DAYS_PER_STATEMENT = 7;
+export const REFRESH_CONCURRENCY = 3;
+
+/** Runs a Snowflake statement and logs how long it took. */
+async function timed<T>(label: string, run: () => Promise<T>): Promise<T> {
+  const start = Date.now();
+  try {
+    return await run();
+  } finally {
+    console.log(`snowflake ${label} took ${((Date.now() - start) / 1000).toFixed(1)}s`);
+  }
+}
 
 function dayRangeLabel(days: string[]): string {
   const first = days[0] ?? "";
@@ -268,6 +279,8 @@ export type HomepageRefreshDeps = {
   sleep?: (ms: number) => Promise<void>;
   now?: () => Date;
   daysPerStatement?: number;
+  /** Snowflake statements in flight at once. Each scans a very large table, so overlapping them cuts wall time. */
+  concurrency?: number;
   onProgress?: (progress: RefreshProgress) => void | Promise<void>;
 };
 
@@ -376,6 +389,13 @@ export async function refreshHomepageData(deps: HomepageRefreshDeps): Promise<Da
       creds ??= (deps.credsFromEnv ?? credsFromEnv)();
       return creds;
     };
+    // Statements run in parallel, but database writes take turns (SQLite has one connection).
+    let writes: Promise<unknown> = Promise.resolve();
+    const locked = <T,>(write: () => Promise<T>): Promise<T> => {
+      const run = writes.then(write);
+      writes = run.catch(() => {});
+      return run;
+    };
     const steps: Array<{ message: string; run: () => Promise<void> }> = [];
     // One statement per source per batch of days. Snowflake cost is the table scan, not the IN-list, so
     // splitting by name/identity multiplied the scans; splitting by day keeps progress without that.
@@ -386,14 +406,16 @@ export async function refreshHomepageData(deps: HomepageRefreshDeps): Promise<Da
           message: `Amplitude · ${dayRangeLabel(days)}`,
           run: async () => {
             if (allNames.length) {
-              const rows = await executeStatement(
-                ampHomepageDailySql(deps.window, allNames, days),
-                snowflakeCreds(),
-                executeDeps(deps),
+              const rows = await timed(`Amplitude ${dayRangeLabel(days)}`, () =>
+                executeStatement(ampHomepageDailySql(deps.window, allNames, days), snowflakeCreds(), executeDeps(deps)),
               );
-              await putVolumeDaily(deps.db, ampRowsToDaily(data, rows, refreshedAt));
+              await locked(async () => {
+                await putVolumeDaily(deps.db, ampRowsToDaily(data, rows, refreshedAt));
+                await markVolumeDaysFetched(deps.db, "amp", days, refreshedAt);
+              });
+            } else {
+              await locked(() => markVolumeDaysFetched(deps.db, "amp", days, refreshedAt));
             }
-            await markVolumeDaysFetched(deps.db, "amp", days, refreshedAt);
           },
         });
       });
@@ -405,24 +427,41 @@ export async function refreshHomepageData(deps: HomepageRefreshDeps): Promise<Da
           message: `App Intel · ${dayRangeLabel(days)}`,
           run: async () => {
             if (allIdentities.length) {
-              const rows = await executeStatement(
-                aiHomepageCellsSql(allIdentities, days),
-                snowflakeCreds(),
-                executeDeps(deps, true),
+              const rows = await timed(`App Intel ${dayRangeLabel(days)}`, () =>
+                executeStatement(aiHomepageCellsSql(allIdentities, days), snowflakeCreds(), executeDeps(deps, true)),
               );
-              await putVolumeDaily(deps.db, aiRowsToDaily(data, rows, days, refreshedAt));
+              await locked(async () => {
+                await putVolumeDaily(deps.db, aiRowsToDaily(data, rows, days, refreshedAt));
+                await markVolumeDaysFetched(deps.db, "ai", days, refreshedAt);
+              });
+            } else {
+              await locked(() => markVolumeDaysFetched(deps.db, "ai", days, refreshedAt));
             }
-            await markVolumeDaysFetched(deps.db, "ai", days, refreshedAt);
           },
         });
       });
     }
-    for (let index = 0; index < steps.length; index++) {
-      const step = steps[index]!;
-      await deps.onProgress?.({ completed: index, total: steps.length, message: step.message });
-      await step.run();
-      await deps.onProgress?.({ completed: index + 1, total: steps.length, message: step.message });
-    }
+    let started = 0;
+    let completed = 0;
+    let failed = false;
+    const worker = async () => {
+      while (!failed && started < steps.length) {
+        const step = steps[started++]!;
+        try {
+          await deps.onProgress?.({ completed, total: steps.length, message: step.message });
+          await step.run();
+          completed += 1;
+          await deps.onProgress?.({ completed, total: steps.length, message: step.message });
+        } catch (err) {
+          failed = true; // stop starting new statements; ones already running finish on their own
+          throw err;
+        }
+      }
+    };
+    const lanes = Math.max(1, Math.min(deps.concurrency ?? REFRESH_CONCURRENCY, steps.length));
+    const settled = await Promise.allSettled(Array.from({ length: lanes }, worker));
+    const rejected = settled.find((r): r is PromiseRejectedResult => r.status === "rejected");
+    if (rejected) throw rejected.reason;
   }
 
   return applyVolumeDaily(data, await listVolumeDaily(deps.db, deps.window), deps.window, refreshedAt);
