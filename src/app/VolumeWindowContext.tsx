@@ -89,7 +89,6 @@ export function VolumeWindowProvider({
         if (cancelled) return;
         onData(data);
         setApplied(next.window);
-        setDraft(next.window);
       } catch (err) {
         loadedToken.current = null;
         if (!cancelled) setError(err instanceof Error ? err.message : String(err));

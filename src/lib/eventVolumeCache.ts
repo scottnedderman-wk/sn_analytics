@@ -54,6 +54,9 @@ export const SETTLE_DAYS = 2;
 /** Bump when App Intel counts come from a different table or basis; cached App Intel days are then refetched. */
 export const AI_SOURCE_VERSION = "events_v1";
 
+/** An unsettled day is refetched at most this often, so opening the page doesn't start a job every time. */
+export const REFETCH_AFTER_MS = 6 * 60 * 60 * 1000;
+
 function settledAfter(day: string): string {
   const at = new Date(`${day}T00:00:00Z`);
   at.setUTCDate(at.getUTCDate() + 1 + SETTLE_DAYS);
@@ -72,15 +75,23 @@ async function ensureAiSourceVersion(db: Db): Promise<void> {
   });
 }
 
-/** Days never fetched, or fetched before they settled (late events still arriving). */
-export async function missingVolumeDays(db: Db, source: VolumeSource, window: DayWindow): Promise<string[]> {
+/** Days never fetched, or fetched before they settled (late events still arriving) and not recently. */
+export async function missingVolumeDays(
+  db: Db,
+  source: VolumeSource,
+  window: DayWindow,
+  now: Date = new Date(),
+): Promise<string[]> {
   if (source === "ai") await ensureAiSourceVersion(db);
   const rows = (await db`SELECT day, fetched_at FROM event_volume_day
     WHERE source = ${source} AND day >= ${window.start} AND day <= ${window.end}`) as Array<{
     day: string;
     fetched_at: string;
   }>;
-  const settled = new Set(rows.filter((row) => row.fetched_at >= settledAfter(row.day)).map((row) => row.day));
+  const recent = new Date(now.getTime() - REFETCH_AFTER_MS).toISOString();
+  const keep = (row: { day: string; fetched_at: string }) =>
+    row.fetched_at >= settledAfter(row.day) || row.fetched_at >= recent;
+  const settled = new Set(rows.filter(keep).map((row) => row.day));
   return eachUtcDate(window).filter((day) => !settled.has(day));
 }
 

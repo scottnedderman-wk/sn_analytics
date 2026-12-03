@@ -126,7 +126,22 @@ test("a day fetched before it settled is fetched again; a settled day is not", a
   await markVolumeDaysFetched(conn, "amp", ["2026-08-17"], "2026-08-20T00:00:00.000Z");
   await markVolumeDaysFetched(conn, "amp", ["2026-08-18"], "2026-08-20T00:00:00.000Z");
   await markVolumeDaysFetched(conn, "amp", ["2026-08-19"], "2026-08-20T09:00:00.000Z");
-  expect(await missingVolumeDays(conn, "amp", settleWindow)).toEqual(["2026-08-18", "2026-08-19", "2026-08-20"]);
+  expect(await missingVolumeDays(conn, "amp", settleWindow, new Date("2026-08-30T00:00:00Z"))).toEqual([
+    "2026-08-18",
+    "2026-08-19",
+    "2026-08-20",
+  ]);
+});
+
+test("an unsettled day fetched within the last few hours is not refetched yet", async () => {
+  const conn = await open();
+  await markVolumeDaysFetched(conn, "amp", ["2026-08-19"], "2026-08-20T09:00:00.000Z");
+  const soon = new Date("2026-08-20T12:00:00Z");
+  const later = new Date("2026-08-20T16:00:00Z");
+  expect(await missingVolumeDays(conn, "amp", { start: "2026-08-19", end: "2026-08-19" }, soon)).toEqual([]);
+  expect(await missingVolumeDays(conn, "amp", { start: "2026-08-19", end: "2026-08-19" }, later)).toEqual([
+    "2026-08-19",
+  ]);
 });
 
 test("cached App Intel days from an older source are dropped once, then kept", async () => {
