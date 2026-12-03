@@ -75,7 +75,7 @@ function aiCountExpr(field: ContractField): string {
 
 function contractDateOrColumn(aiColumn: string): string {
   if (aiColumn === "dimensions:timestamp") {
-    return "TRY_TO_TIMESTAMP(dimensions:timestamp::VARCHAR)";
+    return "COALESCE(TRY_TO_TIMESTAMP(dimensions:timestamp::VARCHAR), TO_TIMESTAMP_NTZ(TRY_TO_NUMBER(dimensions:timestamp_unix::VARCHAR), 3))";
   }
   return aiColumn;
 }

@@ -106,9 +106,9 @@ function aiFromWhere(window: { start: string; end: string }, days?: string[]): s
   const datePred = days
     ? days.length === 0
       ? "FALSE"
-      : `TRY_TO_TIMESTAMP(dimensions:timestamp::VARCHAR)::DATE IN (${sqlDateList(days)})`
-    : `TRY_TO_TIMESTAMP(dimensions:timestamp::VARCHAR)::DATE BETWEEN '${window.start}' AND '${window.end}'`;
-  return `FROM SILVER_PROD.ADMIN.USER_ANALYTIC
+      : `event_date IN (${sqlDateList(days)})`
+    : `event_date BETWEEN '${window.start}' AND '${window.end}'`;
+  return `FROM SILVER_PROD.USER_ANALYTIC.EVENTS
 WHERE ${datePred}
   AND environment IN ('production','prod-eu','prod-apac')`;
 }
@@ -174,14 +174,34 @@ GROUP BY 1, 2`);
   return parts.join("\nUNION ALL\n");
 }
 
-/** Event-level App Intel counts for the given days, for every identity at once; matched to events in code. */
+/**
+ * Event-level App Intel counts for the given days, matched to events in code.
+ *
+ * The table is clustered on (category, action, event_date), so a plain GROUP BY on those is cheap while
+ * parsing dimensions:event for every row (or filtering on ~900 category/action pairs) times out. Only
+ * categories that have an event-name identity get the per-event breakdown; the rest group by pair alone.
+ */
 export function aiHomepageCellsSql(identities: HomepageAiIdentity[], days: string[]): string {
   const unique = uniqueIdentities(identities);
-  const dateExpr = `TO_CHAR(TRY_TO_TIMESTAMP(dimensions:timestamp::VARCHAR)::DATE, 'YYYY-MM-DD') AS d`;
-  return `SELECT category, action, dimensions:event::VARCHAR AS ev, ${dateExpr}, COUNT(*) AS event_count
-${aiFromWhere({ start: days[0] ?? "", end: days[days.length - 1] ?? "" }, days)}
-  AND ${pairIn(unique)}
-GROUP BY 1, 2, 3, 4`;
+  const dateExpr = `TO_CHAR(event_date, 'YYYY-MM-DD') AS d`;
+  const fromWhere = aiFromWhere({ start: days[0] ?? "", end: days[days.length - 1] ?? "" }, days);
+  const eventCategories = [
+    ...new Set(unique.filter((i) => i.aiEvent || i.aiEventExclude?.length).map((i) => i.aiCategory)),
+  ];
+  const parts: string[] = [];
+  const outside = eventCategories.length ? `\n  AND category NOT IN (${eventCategories.map(sqlString).join(",")})` : "";
+  parts.push(`SELECT category, action, NULL AS ev, ${dateExpr}, COUNT(*) AS event_count
+${fromWhere}${outside}
+GROUP BY 1, 2, 4`);
+  if (eventCategories.length) {
+    const inside = unique.filter((i) => eventCategories.includes(i.aiCategory));
+    parts.push(`SELECT category, action, dimensions:event::VARCHAR AS ev, ${dateExpr}, COUNT(*) AS event_count
+${fromWhere}
+  AND category IN (${eventCategories.map(sqlString).join(",")})
+  AND ${pairIn(inside)}
+GROUP BY 1, 2, 3, 4`);
+  }
+  return parts.join("\nUNION ALL\n");
 }
 
 export function ampHomepageDailySql(
@@ -205,7 +225,7 @@ export function aiHomepageDailySql(
   days?: string[],
 ): string {
   const unique = uniqueIdentities(identities);
-  const dateExpr = `TO_CHAR(TRY_TO_TIMESTAMP(dimensions:timestamp::VARCHAR)::DATE, 'YYYY-MM-DD') AS d`;
+  const dateExpr = `TO_CHAR(event_date, 'YYYY-MM-DD') AS d`;
   const fromWhere = aiFromWhere(window, days);
   if (unique.length === 0) {
     return `SELECT category, action, dimensions:event::VARCHAR AS ev,
@@ -245,7 +265,7 @@ ORDER BY 4`;
 }
 
 /** Days per Snowflake statement. Each statement covers every mapped event, so a one-day refresh is 2 statements. */
-export const REFRESH_DAYS_PER_STATEMENT = 7;
+export const REFRESH_DAYS_PER_STATEMENT = 4;
 export const REFRESH_CONCURRENCY = 3;
 
 /** Runs a Snowflake statement and logs how long it took. */

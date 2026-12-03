@@ -83,8 +83,8 @@ GROUP BY 1`;
 
 export function aiRegionSql(event: MigrationEvent, day: string): string {
   return `SELECT environment::VARCHAR, COUNT(*)
-FROM SILVER_PROD.ADMIN.USER_ANALYTIC
-WHERE TRY_TO_TIMESTAMP(dimensions:timestamp::VARCHAR)::DATE = ${sqlString(day)}
+FROM SILVER_PROD.USER_ANALYTIC.EVENTS
+WHERE event_date = ${sqlString(day)}
   AND environment IN ('production','prod-eu','prod-apac')
   AND ${aiIdentitySql(event)}
 GROUP BY 1`;
@@ -102,8 +102,8 @@ GROUP BY 1, 2`;
 
 export function aiTriggerSql(event: MigrationEvent, day: string): string {
   return `SELECT environment::VARCHAR, COALESCE(dimensions:trigger::VARCHAR, '(none)'), COUNT(*)
-FROM SILVER_PROD.ADMIN.USER_ANALYTIC
-WHERE TRY_TO_TIMESTAMP(dimensions:timestamp::VARCHAR)::DATE = ${sqlString(day)}
+FROM SILVER_PROD.USER_ANALYTIC.EVENTS
+WHERE event_date = ${sqlString(day)}
   AND environment IN ('production','prod-eu','prod-apac')
   AND ${aiIdentitySql(event)}
 GROUP BY 1, 2`;

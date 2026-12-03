@@ -80,7 +80,7 @@ pg("the schema and the volume cache work on Postgres too", async () => {
     expect(await listVolumeDaily(db, window)).toEqual([
       { source: "amp", repo: "r", eventName: "e", day: "2026-08-17", count: 7, fetchedAt: "t2" },
     ]);
-    await markVolumeDaysFetched(db, "amp", ["2026-08-17"], "t");
+    await markVolumeDaysFetched(db, "amp", ["2026-08-17"], "2026-08-25T00:00:00.000Z");
     expect(await missingVolumeDays(db, "amp", window)).toEqual(["2026-08-18"]);
   } finally {
     await db.close();

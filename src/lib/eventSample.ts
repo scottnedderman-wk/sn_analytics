@@ -131,11 +131,14 @@ export function aiIdentitySql(event: MigrationEvent): string {
 }
 
 function aiDateSql(window: DayWindow, day?: string): string {
-  if (day) return `TRY_TO_TIMESTAMP(dimensions:timestamp::VARCHAR)::DATE = ${sqlString(day)}`;
-  return `TRY_TO_TIMESTAMP(dimensions:timestamp::VARCHAR)::DATE BETWEEN ${sqlString(window.start)} AND ${sqlString(window.end)}`;
+  if (day) return `event_date = ${sqlString(day)}`;
+  return `event_date BETWEEN ${sqlString(window.start)} AND ${sqlString(window.end)}`;
 }
 
-const AI_COLUMNS = `TO_VARCHAR(DATE_TRUNC('second', TRY_TO_TIMESTAMP(dimensions:timestamp::VARCHAR)), 'YYYY-MM-DD HH24:MI:SS'),
+/** Client event time; newer client libraries send an RFC-1123 string, so fall back to epoch milliseconds. */
+const AI_CLIENT_TIME = "COALESCE(TRY_TO_TIMESTAMP(dimensions:timestamp::VARCHAR), TO_TIMESTAMP_NTZ(TRY_TO_NUMBER(dimensions:timestamp_unix::VARCHAR), 3))";
+
+const AI_COLUMNS = `TO_VARCHAR(DATE_TRUNC('second', ${AI_CLIENT_TIME}), 'YYYY-MM-DD HH24:MI:SS'),
   dimensions:user_resource_id::VARCHAR,
   dimensions:organization_id::VARCHAR,
   dimensions:account_resource_id::VARCHAR,
@@ -172,7 +175,7 @@ LIMIT ${limit}`;
 export function aiSampleSql(event: MigrationEvent, window: DayWindow, day?: string, limit = 1): string {
   return `SELECT
   ${AI_COLUMNS}
-FROM SILVER_PROD.ADMIN.USER_ANALYTIC
+FROM SILVER_PROD.USER_ANALYTIC.EVENTS
 WHERE ${aiDateSql(window, day)}
   AND environment IN ('production','prod-eu','prod-apac')
   AND ${aiIdentitySql(event)}
@@ -198,7 +201,7 @@ function aiFingerprintPredicate(amp: EventSampleSide): string | null {
     AND ${equalNull("dimensions:account_resource_id::VARCHAR", amp.workspace)}
     AND ${equalNull("dimensions:host::VARCHAR", amp.host)}
     AND environment = ${sqlString(aiEnv)}
-    AND DATE_TRUNC('second', TRY_TO_TIMESTAMP(dimensions:timestamp::VARCHAR)) = TRY_TO_TIMESTAMP(${sqlString(amp.eventTime)}))`;
+    AND DATE_TRUNC('second', ${AI_CLIENT_TIME}) = TRY_TO_TIMESTAMP(${sqlString(amp.eventTime)}))`;
 }
 
 export function aiMatchSql(event: MigrationEvent, amp: EventSampleSide, day: string): string | null {
@@ -206,8 +209,8 @@ export function aiMatchSql(event: MigrationEvent, amp: EventSampleSide, day: str
   if (!predicate) return null;
   return `SELECT
   ${AI_COLUMNS}
-FROM SILVER_PROD.ADMIN.USER_ANALYTIC
-WHERE TRY_TO_TIMESTAMP(dimensions:timestamp::VARCHAR)::DATE = ${sqlString(day)}
+FROM SILVER_PROD.USER_ANALYTIC.EVENTS
+WHERE event_date = ${sqlString(day)}
   AND ${aiIdentitySql(event)}
   AND ${predicate}
 LIMIT 2`;
@@ -218,8 +221,8 @@ export function aiCandidateSql(event: MigrationEvent, day: string, amps: EventSa
   if (!predicates.length) return null;
   return `SELECT
   ${AI_COLUMNS}
-FROM SILVER_PROD.ADMIN.USER_ANALYTIC
-WHERE TRY_TO_TIMESTAMP(dimensions:timestamp::VARCHAR)::DATE = ${sqlString(day)}
+FROM SILVER_PROD.USER_ANALYTIC.EVENTS
+WHERE event_date = ${sqlString(day)}
   AND ${aiIdentitySql(event)}
   AND (${predicates.join(" OR ")})`;
 }

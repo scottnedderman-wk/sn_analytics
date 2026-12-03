@@ -3,8 +3,9 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { openAppDatabase } from "./db";
-import { markVolumeDaysFetched, missingVolumeDays, putVolumeDaily } from "./eventVolumeCache";
+import { AI_SOURCE_VERSION, markVolumeDaysFetched, missingVolumeDays, putVolumeDaily } from "./eventVolumeCache";
 import {
+  aiHomepageCellsSql,
   aiHomepageDailySql,
   aiHomepageVolumeSql,
   ampHomepageDailySql,
@@ -143,11 +144,11 @@ test("refreshHomepageData fetches missing days then reads from sqlite", async ()
       readData: () => data,
       credsFromEnv: () => ({ pat: "tok" }),
       fetchImpl,
-      now: () => new Date("2026-08-20T16:00:00Z"),
+      now: () => new Date("2026-08-26T16:00:00Z"),
     });
     expect(out.volumeAsOf).toBe("2026-08-18");
     expect(out.volumeWindowDays).toBe(2);
-    expect(out.volumeRefreshedAt).toBe("2026-08-20T16:00:00.000Z");
+    expect(out.volumeRefreshedAt).toBe("2026-08-26T16:00:00.000Z");
     expect(calls).toBe(0);
     expect(await missingVolumeDays(db, "amp", window)).toEqual([]);
     expect(await missingVolumeDays(db, "ai", window)).toEqual([]);
@@ -194,8 +195,9 @@ test("refreshHomepageData skips Snowflake when the window is already cached", as
         },
       ],
     };
-    await markVolumeDaysFetched(db, "amp", ["2026-08-17", "2026-08-18"], "2026-08-20T00:00:00.000Z");
-    await markVolumeDaysFetched(db, "ai", ["2026-08-17", "2026-08-18"], "2026-08-20T00:00:00.000Z");
+    await markVolumeDaysFetched(db, "amp", ["2026-08-17", "2026-08-18"], "2026-08-26T00:00:00.000Z");
+    await markVolumeDaysFetched(db, "ai", ["2026-08-17", "2026-08-18"], "2026-08-26T00:00:00.000Z");
+    await db`INSERT INTO meta (key, value) VALUES ('ai_source', ${AI_SOURCE_VERSION})`;
     await putVolumeDaily(db, [
       {
         source: "amp",
@@ -203,7 +205,7 @@ test("refreshHomepageData skips Snowflake when the window is already cached", as
         eventName: "General Experience Loading",
         day: "2026-08-17",
         count: 4,
-        fetchedAt: "2026-08-20T00:00:00.000Z",
+        fetchedAt: "2026-08-26T00:00:00.000Z",
       },
       {
         source: "ai",
@@ -211,7 +213,7 @@ test("refreshHomepageData skips Snowflake when the window is already cached", as
         eventName: "General Experience Loading",
         day: "2026-08-18",
         count: 6,
-        fetchedAt: "2026-08-20T00:00:00.000Z",
+        fetchedAt: "2026-08-26T00:00:00.000Z",
       },
     ]);
     let calls = 0;
@@ -224,7 +226,7 @@ test("refreshHomepageData skips Snowflake when the window is already cached", as
         calls += 1;
         return Response.json({ data: [] });
       },
-      now: () => new Date("2026-08-20T16:00:00Z"),
+      now: () => new Date("2026-08-26T16:00:00Z"),
     });
     expect(calls).toBe(0);
     expect(out.repos[0]!.events[0]!.v30).toBe(4);
@@ -300,10 +302,10 @@ test("refreshHomepageData volume SQL is bounded to mapped names and identities",
       readData: () => data,
       credsFromEnv: () => ({ pat: "tok" }),
       fetchImpl,
-      now: () => new Date("2026-08-20T16:00:00Z"),
+      now: () => new Date("2026-08-26T16:00:00Z"),
     });
     const ampDaily = statements.find((sql) => sql.includes("source_event_type"));
-    const aiDaily = statements.find((sql) => sql.includes("SILVER_PROD.ADMIN.USER_ANALYTIC"));
+    const aiDaily = statements.find((sql) => sql.includes("SILVER_PROD.USER_ANALYTIC.EVENTS"));
     expect(ampDaily).toContain("'About Workiva'");
     expect(ampDaily).toContain("'Shell Generic Analytic'");
     expect(ampDaily).toContain("event_date IN ('2026-08-17','2026-08-18')");
@@ -419,7 +421,8 @@ test("refreshHomepageData reports progress and fetches one day batch at a time",
         },
       ],
     };
-    await markVolumeDaysFetched(db, "ai", ["2026-08-17", "2026-08-18"], "2026-08-20T00:00:00.000Z");
+    await markVolumeDaysFetched(db, "ai", ["2026-08-17", "2026-08-18"], "2026-08-26T00:00:00.000Z");
+    await db`INSERT INTO meta (key, value) VALUES ('ai_source', ${AI_SOURCE_VERSION})`;
     const seen: string[] = [];
     let calls = 0;
     await refreshHomepageData({
@@ -436,7 +439,7 @@ test("refreshHomepageData reports progress and fetches one day batch at a time",
       onProgress: (progress) => {
         seen.push(`${progress.completed}/${progress.total} ${progress.message}`);
       },
-      now: () => new Date("2026-08-20T16:00:00Z"),
+      now: () => new Date("2026-08-26T16:00:00Z"),
     });
     expect(calls).toBe(2);
     expect(seen).toContain("0/2 Amplitude · 2026-08-17");
@@ -489,7 +492,7 @@ test("refreshHomepageData does not mark days fetched when Snowflake fails", asyn
         readData: () => data,
         credsFromEnv: () => ({ pat: "tok" }),
         fetchImpl: async () => new Response("nope", { status: 500 }),
-        now: () => new Date("2026-08-20T16:00:00Z"),
+        now: () => new Date("2026-08-26T16:00:00Z"),
       }),
     ).rejects.toThrow();
     // The source whose statement failed stays unfetched. App Intel has no identities here, so it ran
@@ -549,7 +552,7 @@ test("refreshHomepageData runs Amplitude and App Intel statements at the same ti
         inFlight -= 1;
         return Response.json({ data: [] });
       },
-      now: () => new Date("2026-08-20T16:00:00Z"),
+      now: () => new Date("2026-08-26T16:00:00Z"),
     });
     expect(peak).toBe(2);
     expect(await missingVolumeDays(db, "amp", { start: "2026-08-17", end: "2026-08-18" })).toEqual([]);
@@ -558,4 +561,31 @@ test("refreshHomepageData runs Amplitude and App Intel statements at the same ti
     await db.close();
     rmSync(dir, { recursive: true, force: true });
   }
+});
+
+test("aiHomepageCellsSql groups by the clustered columns and parses dimensions:event only where needed", () => {
+  const sql = aiHomepageCellsSql(
+    [
+      { aiCategory: "home", aiAction: "file-open" },
+      { aiCategory: "shell", aiAction: "generic-analytic", aiEvent: "aboutWorkiva" },
+    ],
+    ["2026-08-17", "2026-08-18"],
+  );
+  expect(sql).toContain("FROM SILVER_PROD.USER_ANALYTIC.EVENTS");
+  expect(sql).toContain("event_date IN ('2026-08-17','2026-08-18')");
+  expect(sql).not.toContain("TRY_TO_TIMESTAMP");
+  const [plain, named] = sql.split("UNION ALL");
+  expect(plain).toContain("category NOT IN ('shell')");
+  expect(plain).not.toContain("dimensions:event");
+  expect(plain).not.toContain("(category, action) IN");
+  expect(named).toContain("category IN ('shell')");
+  expect(named).toContain("(category, action) IN (('shell','generic-analytic'))");
+  expect(named).toContain("dimensions:event::VARCHAR AS ev");
+});
+
+test("aiHomepageCellsSql is a single statement without event parsing when no identity needs events", () => {
+  const sql = aiHomepageCellsSql([{ aiCategory: "home", aiAction: "file-open" }], ["2026-08-17"]);
+  expect(sql).not.toContain("UNION ALL");
+  expect(sql).not.toContain("dimensions:event");
+  expect(sql).not.toContain("NOT IN");
 });

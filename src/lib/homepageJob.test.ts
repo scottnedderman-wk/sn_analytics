@@ -17,7 +17,7 @@ test("resumeHomepageRefresh continues a running job and does not start a second 
   const { dir, db } = await tmpDb();
   try {
     const data: DashboardData = { provenance: "t", repos: [] };
-    const at = "2026-08-20T00:00:00.000Z";
+    const at = "2026-08-26T00:00:00.000Z";
     await db`INSERT INTO homepage_refresh_job (
          id, status, window_start, window_end, completed, total, message, error, started_at, updated_at, finished_at
        ) VALUES (1, 'running', '2026-08-17', '2026-08-18', 0, 0, 'Preparing refresh…', NULL, ${at}, ${at}, NULL)`;
@@ -28,7 +28,7 @@ test("resumeHomepageRefresh continues a running job and does not start a second 
         reads += 1;
         return data;
       },
-      now: () => new Date("2026-08-20T16:00:00Z"),
+      now: () => new Date("2026-08-26T16:00:00Z"),
     };
     await resumeHomepageRefresh(deps);
     await resumeHomepageRefresh(deps);

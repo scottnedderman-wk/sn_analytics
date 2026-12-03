@@ -66,9 +66,9 @@ test("executeStatement uses an override session for App Intel", async () => {
   const fetchImpl = async (_input: string | URL | Request, init?: RequestInit) => {
     expect(JSON.parse(String(init?.body))).toEqual({
       statement: "SELECT 1",
-      warehouse: "PROD_SILVER_LARGE_DBT_WAREHOUSE",
+      warehouse: "PROD_WH",
       database: "SILVER_PROD",
-      schema: "ADMIN",
+      schema: "USER_ANALYTIC",
       role: "TECH_ANALYST",
       timeout: 120,
     });
@@ -78,9 +78,9 @@ test("executeStatement uses an override session for App Intel", async () => {
     await executeStatement("SELECT 1", { pat: "tok" }, {
       fetchImpl,
       session: {
-        warehouse: "PROD_SILVER_LARGE_DBT_WAREHOUSE",
+        warehouse: "PROD_WH",
         database: "SILVER_PROD",
-        schema: "ADMIN",
+        schema: "USER_ANALYTIC",
       },
     }),
   ).toEqual([["1"]]);

@@ -88,8 +88,8 @@ const gelFields: ContractField[] = [
   { key: "host", label: "Host", aiColumn: "dimensions:host", aiType: "VARCHAR", ampColumn: "page_domain", ampType: "VARCHAR", present: true, typeCompatible: true },
 ];
 
-const AI_TABLE = "SILVER_PROD.ADMIN.USER_ANALYTIC";
-const AI_DATE_EXPR = "TRY_TO_TIMESTAMP(dimensions:timestamp::VARCHAR)::DATE";
+const AI_TABLE = "SILVER_PROD.USER_ANALYTIC.EVENTS";
+const AI_DATE_EXPR = "event_date";
 const AMP_ENVS = ["us", "eu", "apac"];
 const AI_ENVS = ["production", "prod-eu", "prod-apac"];
 

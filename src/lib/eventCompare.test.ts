@@ -49,8 +49,8 @@ test("typesCompatible matches spec rules", () => {
 test("GEL contract is registered for wdesk_sdk", () => {
   const c = contractFor("General Experience Loading");
   expect(c?.repo).toBe("wdesk_sdk");
-  expect(c?.aiTable).toBe("SILVER_PROD.ADMIN.USER_ANALYTIC");
-  expect(c?.aiDateExpr).toBe("TRY_TO_TIMESTAMP(dimensions:timestamp::VARCHAR)::DATE");
+  expect(c?.aiTable).toBe("SILVER_PROD.USER_ANALYTIC.EVENTS");
+  expect(c?.aiDateExpr).toBe("event_date");
   expect(c?.aiCategory).toBe("general");
   expect(c?.aiAction).toBe("experience-loading");
   expect(c?.fields).toHaveLength(8);

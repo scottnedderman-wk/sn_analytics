@@ -44,12 +44,12 @@ test("ampVolumeSql groups GEL counts by event_date", async () => {
   expect(sql).toContain("event_date");
 });
 
-test("aiVolumeSql uses ADMIN.USER_ANALYTIC and dimensions timestamp", async () => {
+test("aiVolumeSql uses USER_ANALYTIC.EVENTS and event_date", async () => {
   const sql = aiVolumeSql(GEL_CONTRACT, window);
-  expect(sql).toContain("SILVER_PROD.ADMIN.USER_ANALYTIC");
+  expect(sql).toContain("SILVER_PROD.USER_ANALYTIC.EVENTS");
   expect(sql).toContain("category = 'general'");
   expect(sql).toContain("action = 'experience-loading'");
-  expect(sql).toContain("TRY_TO_TIMESTAMP(dimensions:timestamp::VARCHAR)::DATE");
+  expect(sql).toContain("event_date");
   expect(sql).not.toContain("analytic_date");
   expect(sql).not.toContain("general_experience_loading");
   expect(sql).toContain("GROUP BY 1");
@@ -145,7 +145,7 @@ test("refresh scores volume on overlap days and uses the App Intel warehouse", a
     );
 
     expect(warehouses.slice(0, 2).every((w) => w === "PROD_WH")).toBe(true);
-    expect(warehouses.slice(2).every((w) => w === "PROD_SILVER_LARGE_DBT_WAREHOUSE")).toBe(true);
+    expect(warehouses.slice(2).every((w) => w === "PROD_WH")).toBe(true);
     expect(row.snapshot?.volume).toEqual({ ai: 40, amp: 50 });
     expect(row.parts.volume).toBe(80);
     expect(row.snapshot?.daily?.find((d) => d.date === "2026-08-18")).toEqual({

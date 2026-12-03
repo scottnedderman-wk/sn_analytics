@@ -1,9 +1,10 @@
-import { expect, test } from "bun:test";
+import { afterEach, expect, test } from "bun:test";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { openAppDatabase } from "./db";
+import { openAppDatabase, type Db } from "./db";
 import {
+  AI_SOURCE_VERSION,
   eventVolumeSeries,
   listEventVolumeDaily,
   listVolumeDaily,
@@ -104,4 +105,47 @@ test("eventVolumeSeries fills every day in the window", async () => {
     { date: "2026-08-17", amp: 4, ai: null },
     { date: "2026-08-18", amp: 0, ai: null },
   ]);
+});
+
+let memoryDb: Db | undefined;
+afterEach(async () => {
+  await memoryDb?.close();
+  memoryDb = undefined;
+});
+
+const settleWindow = { start: "2026-08-17", end: "2026-08-20" };
+
+async function open(): Promise<Db> {
+  memoryDb = await openAppDatabase(":memory:");
+  return memoryDb;
+}
+
+test("a day fetched before it settled is fetched again; a settled day is not", async () => {
+  const conn = await open();
+  // Settled once the day has ended and two more days passed: 8/17 -> 8/20 00:00Z.
+  await markVolumeDaysFetched(conn, "amp", ["2026-08-17"], "2026-08-20T00:00:00.000Z");
+  await markVolumeDaysFetched(conn, "amp", ["2026-08-18"], "2026-08-20T00:00:00.000Z");
+  await markVolumeDaysFetched(conn, "amp", ["2026-08-19"], "2026-08-20T09:00:00.000Z");
+  expect(await missingVolumeDays(conn, "amp", settleWindow)).toEqual(["2026-08-18", "2026-08-19", "2026-08-20"]);
+});
+
+test("cached App Intel days from an older source are dropped once, then kept", async () => {
+  const conn = await open();
+  const fetchedAt = "2026-08-30T00:00:00.000Z";
+  await putVolumeDaily(conn, [
+    { source: "ai", repo: "r", eventName: "e", day: "2026-08-17", count: 5, fetchedAt },
+    { source: "amp", repo: "r", eventName: "e", day: "2026-08-17", count: 6, fetchedAt },
+  ]);
+  await markVolumeDaysFetched(conn, "ai", ["2026-08-17"], fetchedAt);
+  await markVolumeDaysFetched(conn, "amp", ["2026-08-17"], fetchedAt);
+
+  expect(await missingVolumeDays(conn, "ai", settleWindow)).toEqual(["2026-08-17", "2026-08-18", "2026-08-19", "2026-08-20"]);
+  const left = await listVolumeDaily(conn, settleWindow);
+  expect(left.map((row) => row.source)).toEqual(["amp"]);
+  expect(await missingVolumeDays(conn, "amp", settleWindow)).toEqual(["2026-08-18", "2026-08-19", "2026-08-20"]);
+
+  await markVolumeDaysFetched(conn, "ai", ["2026-08-17"], fetchedAt);
+  expect(await missingVolumeDays(conn, "ai", settleWindow)).toEqual(["2026-08-18", "2026-08-19", "2026-08-20"]);
+  const marker = (await conn`SELECT value FROM meta WHERE key = 'ai_source'`) as Array<{ value: string }>;
+  expect(marker[0]?.value).toBe(AI_SOURCE_VERSION);
 });

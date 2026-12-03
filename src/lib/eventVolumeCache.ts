@@ -48,11 +48,40 @@ export async function markVolumeDaysFetched(
   });
 }
 
+/** A day's counts keep changing while events arrive late, so it counts as settled only this long after it ends. */
+export const SETTLE_DAYS = 2;
+
+/** Bump when App Intel counts come from a different table or basis; cached App Intel days are then refetched. */
+export const AI_SOURCE_VERSION = "events_v1";
+
+function settledAfter(day: string): string {
+  const at = new Date(`${day}T00:00:00Z`);
+  at.setUTCDate(at.getUTCDate() + 1 + SETTLE_DAYS);
+  return at.toISOString();
+}
+
+/** Drops cached App Intel days once when they came from an older source, so they refetch on demand. */
+async function ensureAiSourceVersion(db: Db): Promise<void> {
+  const rows = (await db`SELECT value FROM meta WHERE key = 'ai_source'`) as Array<{ value: string }>;
+  if (rows[0]?.value === AI_SOURCE_VERSION) return;
+  await db.begin(async (tx) => {
+    await tx`DELETE FROM event_volume_daily WHERE source = 'ai'`;
+    await tx`DELETE FROM event_volume_day WHERE source = 'ai'`;
+    await tx`INSERT INTO meta (key, value) VALUES ('ai_source', ${AI_SOURCE_VERSION})
+      ON CONFLICT(key) DO UPDATE SET value = excluded.value`;
+  });
+}
+
+/** Days never fetched, or fetched before they settled (late events still arriving). */
 export async function missingVolumeDays(db: Db, source: VolumeSource, window: DayWindow): Promise<string[]> {
-  const rows = (await db`SELECT day FROM event_volume_day
-    WHERE source = ${source} AND day >= ${window.start} AND day <= ${window.end}`) as Array<{ day: string }>;
-  const fetched = new Set(rows.map((row) => row.day));
-  return eachUtcDate(window).filter((day) => !fetched.has(day));
+  if (source === "ai") await ensureAiSourceVersion(db);
+  const rows = (await db`SELECT day, fetched_at FROM event_volume_day
+    WHERE source = ${source} AND day >= ${window.start} AND day <= ${window.end}`) as Array<{
+    day: string;
+    fetched_at: string;
+  }>;
+  const settled = new Set(rows.filter((row) => row.fetched_at >= settledAfter(row.day)).map((row) => row.day));
+  return eachUtcDate(window).filter((day) => !settled.has(day));
 }
 
 /** Postgres allows 65,535 parameters per statement; six columns per row. */

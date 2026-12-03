@@ -3,7 +3,7 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { openAppDatabase, type Db } from "@/lib/db";
-import { markVolumeDaysFetched, missingVolumeDays } from "@/lib/eventVolumeCache";
+import { AI_SOURCE_VERSION, markVolumeDaysFetched, missingVolumeDays } from "@/lib/eventVolumeCache";
 import { readHomepageJob } from "@/lib/homepageJob";
 import type { DashboardData } from "@/lib/model";
 import { homepageRoutes } from "./homepage";
@@ -72,8 +72,9 @@ async function waitTerminal(db: Db) {
 test("POST /api/homepage/refresh returns cached volumes without leaving a running job", async () => {
   const { dir, db } = await tmpDb();
   try {
-    await markVolumeDaysFetched(db, "amp", ["2026-08-17", "2026-08-18"], "2026-08-20T00:00:00.000Z");
-    await markVolumeDaysFetched(db, "ai", ["2026-08-17", "2026-08-18"], "2026-08-20T00:00:00.000Z");
+    await markVolumeDaysFetched(db, "amp", ["2026-08-17", "2026-08-18"], "2026-08-26T00:00:00.000Z");
+    await markVolumeDaysFetched(db, "ai", ["2026-08-17", "2026-08-18"], "2026-08-26T00:00:00.000Z");
+    await db`INSERT INTO meta (key, value) VALUES ('ai_source', ${AI_SOURCE_VERSION})`;
     const ok = homepageRoutes({
       db,
       readData: () => catalog(),

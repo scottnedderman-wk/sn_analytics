@@ -36,9 +36,9 @@ export const DEFAULT_STATEMENT_SESSION: StatementSession = {
 };
 
 export const AI_STATEMENT_SESSION: StatementSession = {
-  warehouse: "PROD_SILVER_LARGE_DBT_WAREHOUSE",
+  warehouse: "PROD_WH",
   database: "SILVER_PROD",
-  schema: "ADMIN",
+  schema: "USER_ANALYTIC",
   role: "TECH_ANALYST",
 };
 
