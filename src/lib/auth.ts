@@ -161,8 +161,16 @@ export function createAuthenticator(config: AuthConfig, deps: AuthDeps = {}): Au
       if (!res.ok) throw new Error(`identity ${res.status}`);
       const body = (await res.json()) as { data?: { attributes?: Record<string, unknown> } };
       const attributes = body.data?.attributes ?? {};
-      const name = first(attributes.email, attributes.username);
+      const name = first(
+        attributes.email,
+        attributes.emailAddress,
+        attributes.primaryEmail,
+        attributes.username,
+        attributes.userName,
+        attributes.login,
+      );
       if (name) names.set(userId, { name, at: now() });
+      else console.warn("[auth] identity profile has no usable name; attributes:", Object.keys(attributes).sort().join(","));
       return name;
     } catch (err) {
       console.warn("[auth] could not resolve the signed-in user's name:", err instanceof Error ? err.message : err);
