@@ -70,7 +70,7 @@ Conditions:
       - Fn::Equals:
           - Ref: SndbSlsScalingSecPause
           - -1
-Description: service:sn-analytics / repository:sn_analytics / ips:1.1.1667 / signature:431a2bd346a0031ea764c3f1f66e63f6e71f2e47e1908d118596e61391a92213aba9df857af34f6a1136018dd681b2d62400390d81dd640befaaa43c0444f6aa
+Description: service:sn-analytics / repository:sn_analytics / ips:1.1.1672 / signature:f31b60b012a04287e47f551347100ab00f37f9a2b66b18bf1c915f06f809e2182f4a680695892fd67128db254b1c27f9b686052b556fbfb0dd360e9ae8364d1c
 Mappings:
   AwsAccounts:
     '138996711548':
@@ -308,16 +308,6 @@ Outputs:
   PlatopsIpsManaged:
     Description: IPS generated the stack template
     Value: 'true'
-  SnanalyticsdataS3BucketArn:
-    Description: Arn of SnanalyticsdataS3Bucket
-    Value:
-      Fn::GetAtt:
-        - SnanalyticsdataS3Bucket
-        - Arn
-  SnanalyticsdataS3BucketBucketName:
-    Description: BucketName of SnanalyticsdataS3Bucket
-    Value:
-      Ref: SnanalyticsdataS3Bucket
   VaultExporterPathSnAnalytics:
     Description: Vault path to CloudFormation service exports
     Value:
@@ -402,28 +392,6 @@ Resources:
             Resource:
               - Fn::GetAtt:
                   - KMSKey
-                  - Arn
-          - Action:
-              - s3:PutObject
-              - s3:GetObject
-              - s3:DeleteObject
-              - s3:ListMultipartUploadParts
-              - s3:AbortMultipartUpload
-            Effect: Allow
-            Resource:
-              - Fn::Sub:
-                  - ${bucket_arn}/*
-                  - bucket_arn:
-                      Fn::GetAtt:
-                        - SnanalyticsdataS3Bucket
-                        - Arn
-          - Action:
-              - s3:ListBucket
-              - s3:ListBucketMultipartUploads
-            Effect: Allow
-            Resource:
-              - Fn::GetAtt:
-                  - SnanalyticsdataS3Bucket
                   - Arn
         Version: '2012-10-17'
     Type: AWS::IAM::ManagedPolicy
@@ -526,116 +494,6 @@ Resources:
               - sn-analytics
               - criticality
     Type: AWS::KMS::Key
-    UpdateReplacePolicy: Retain
-  SnanalyticsdataBucketPolicy:
-    Properties:
-      Bucket:
-        Ref: SnanalyticsdataS3Bucket
-      PolicyDocument:
-        Statement:
-          - Action:
-              - s3:PutObject
-            Condition:
-              ForAllValues:StringNotEquals:
-                s3:x-amz-server-side-encryption: aws:kms
-                s3:x-amz-server-side-encryption-customer-algorithm: AES256
-            Effect: Deny
-            Principal: '*'
-            Resource:
-              Fn::Sub: ${SnanalyticsdataS3Bucket.Arn}/*
-            Sid: DenyIncorrectEncryptionHeader
-          - Action:
-              - s3:*
-            Condition:
-              Bool:
-                aws:SecureTransport: 'false'
-            Effect: Deny
-            Principal: '*'
-            Resource:
-              - Fn::Sub: ${SnanalyticsdataS3Bucket.Arn}
-              - Fn::Sub: ${SnanalyticsdataS3Bucket.Arn}/*
-            Sid: DenyInsecureTransport
-          - Action:
-              - s3:PutObject
-            Condition:
-              ForAnyValue:Null:
-                s3:x-amz-server-side-encryption: 'true'
-                s3:x-amz-server-side-encryption-customer-algorithm: 'true'
-            Effect: Deny
-            Principal: '*'
-            Resource:
-              Fn::Sub: ${SnanalyticsdataS3Bucket.Arn}/*
-            Sid: DenyUnEncryptedObjectUploads
-        Version: '2012-10-17'
-    Type: AWS::S3::BucketPolicy
-  SnanalyticsdataS3Bucket:
-    DeletionPolicy: Retain
-    Properties:
-      BucketEncryption:
-        ServerSideEncryptionConfiguration:
-          - BucketKeyEnabled: true
-            ServerSideEncryptionByDefault:
-              KMSMasterKeyID:
-                Fn::GetAtt:
-                  - KMSKey
-                  - Arn
-              SSEAlgorithm: aws:kms
-      LifecycleConfiguration:
-        Rules:
-          - Status: Enabled
-            Transitions:
-              - StorageClass: INTELLIGENT_TIERING
-                TransitionInDays: 0
-          - NoncurrentVersionTransitions:
-              - StorageClass: INTELLIGENT_TIERING
-                TransitionInDays: 0
-            Status: Enabled
-      LoggingConfiguration:
-        DestinationBucketName:
-          Fn::ImportValue: S3AccessLogBucketName
-        TargetObjectKeyFormat:
-          PartitionedPrefix:
-            PartitionDateSource: EventTime
-      OwnershipControls:
-        Rules:
-          - ObjectOwnership: BucketOwnerPreferred
-      PublicAccessBlockConfiguration:
-        BlockPublicAcls: true
-        BlockPublicPolicy: true
-        IgnorePublicAcls: true
-        RestrictPublicBuckets: true
-      Tags:
-        - Key: Name
-          Value:
-            Fn::Sub: ${EnvironmentName}-sn-analytics-snanalyticsdata-bucket
-        - Key: deployment.environment
-          Value:
-            Ref: EnvironmentName
-        - Key: platops:aws-account-id
-          Value:
-            Ref: AWS::AccountId
-        - Key: platops:aws-region
-          Value:
-            Ref: AWS::Region
-        - Key: platops:aws-stack-id
-          Value:
-            Ref: AWS::StackId
-        - Key: platops:aws-stack-name
-          Value:
-            Ref: AWS::StackName
-        - Key: platops:ips-managed
-          Value: 'true'
-        - Key: wk.cat.component
-          Value: sn-analytics
-        - Key: wk.cat.criticality
-          Value:
-            Fn::FindInMap:
-              - criticalities
-              - sn-analytics
-              - criticality
-      VersioningConfiguration:
-        Status: Enabled
-    Type: AWS::S3::Bucket
     UpdateReplacePolicy: Retain
   SndbClusterParameterGroup:
     DeletionPolicy: Retain
@@ -985,8 +843,6 @@ Resources:
               Fn::GetAtt:
                 - KMSKey
                 - Arn
-            SNANALYTICSDATA_BUCKET_NAME:
-              Ref: SnanalyticsdataS3Bucket
             SNDB_DB_ADMIN_USERNAME: postgres
             SNDB_DB_ENDPOINT_ADDRESS:
               Fn::GetAtt:
