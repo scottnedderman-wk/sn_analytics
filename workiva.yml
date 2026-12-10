@@ -10,7 +10,6 @@ services:
     environment:
       NODE_ENV: production
       PORT: "3000"
-      SQLITE_PATH: /data/app.sqlite
     # Values live in Vault (`wk secret put environment.<NAME>=<value>`) and arrive as env vars at runtime
     secrets:
       SNOWFLAKE_PAT: ''
