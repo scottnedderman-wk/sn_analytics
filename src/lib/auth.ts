@@ -30,6 +30,8 @@ export type AuthConfig = {
   allowedDomains: string[];
   /** Emails (or user ids) allowed to change data. Empty: any allowed user. */
   writers: string[];
+  /** In-cluster identity-services users URL, to name a token that carries only a user id. Empty disables. */
+  identityUrl: string;
   /** Local development only: skip IAM and act as this user. */
   devUser: string | null;
   basePath: string;
@@ -55,6 +57,7 @@ export function authConfigFromEnv(env: Record<string, string | undefined> = proc
     issuer: (env.WORKIVA_IAM_ISSUER ?? "").trim(),
     allowedDomains: domains.length ? domains : ["workiva.com"],
     writers: list(env.SN_ANALYTICS_WRITERS),
+    identityUrl: (env.IDENTITY_API_URL ?? "http://identity-services.workiva:8080/s/identity/v1/users").trim().replace(/\/+$/, ""),
     devUser: wantsDev && !deployed ? (env.SN_ANALYTICS_DEV_USER ?? "local.dev@workiva.com") : null,
     basePath: normalizeBasePath(env.BUN_PUBLIC_BASE_PATH),
   };
@@ -143,6 +146,29 @@ export function createAuthenticator(config: AuthConfig, deps: AuthDeps = {}): Au
   let keys: Keys | null = null;
   let failedAt = 0;
   let loggedShape = false;
+  const names = new Map<string, { name: string; at: number }>();
+
+  /** Tokens often name the user only by id; identity-services returns the caller's own profile for the same cookie. */
+  async function resolveName(userId: string, token: string): Promise<string> {
+    if (!config.identityUrl || !userId) return "";
+    const cached = names.get(userId);
+    if (cached && now() - cached.at < KEY_TTL_MS) return cached.name;
+    try {
+      const res = await fetchImpl(`${config.identityUrl}/${encodeURIComponent(userId)}`, {
+        headers: { Cookie: `access_token=${token}`, Accept: "application/vnd.api+json" },
+        signal: AbortSignal.timeout(5_000),
+      });
+      if (!res.ok) throw new Error(`identity ${res.status}`);
+      const body = (await res.json()) as { data?: { attributes?: Record<string, unknown> } };
+      const attributes = body.data?.attributes ?? {};
+      const name = first(attributes.email, attributes.username);
+      if (name) names.set(userId, { name, at: now() });
+      return name;
+    } catch (err) {
+      console.warn("[auth] could not resolve the signed-in user's name:", err instanceof Error ? err.message : err);
+      return "";
+    }
+  }
 
   async function loadKeys(force: boolean): Promise<Keys | null> {
     if (keys && !force && now() - keys.at < KEY_TTL_MS) return keys;
@@ -185,8 +211,9 @@ export function createAuthenticator(config: AuthConfig, deps: AuthDeps = {}): Au
     // A failed check may just mean the signing keys rotated, so retry once with fresh keys.
     const claims = (await verify(token, false)) ?? (await verify(token, true));
     if (!claims) return null;
-    const found = userFromClaims(claims);
+    let found = userFromClaims(claims);
     if (!found.userId && !found.username) return null;
+    if (!found.username) found = { ...found, username: await resolveName(found.userId, token) };
     if (!found.username && !loggedShape) {
       loggedShape = true;
       console.warn("[auth] token has no username; claims:", Object.keys(claims).sort().join(","));

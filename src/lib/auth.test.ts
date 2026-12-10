@@ -20,8 +20,18 @@ function token(claims: Record<string, unknown>, issuer = ISS): Promise<string> {
     .sign(priv);
 }
 
-const fakeIam = (async (url: string | URL | Request) => {
+const identityCalls: Array<{ url: string; cookie: string | null }> = [];
+
+const fakeIam = (async (url: string | URL | Request, init?: RequestInit) => {
   const u = String(url);
+  if (u.includes("/s/identity/v1/users/")) {
+    identityCalls.push({ url: u, cookie: new Headers(init?.headers).get("cookie") });
+    return u.endsWith("u_known")
+      ? Response.json({ data: { attributes: { username: "pat", email: "pat@workiva.com" } } })
+      : u.endsWith("u_customer")
+        ? Response.json({ data: { attributes: { email: "x@example.com" } } })
+        : new Response("no", { status: 404 });
+  }
   if (u.endsWith("openid-configuration")) return Response.json({ issuer: ISS, jwks_uri: "http://iam/keys" });
   if (u.endsWith("/keys")) return Response.json({ keys: [jwk] });
   return new Response("no", { status: 404 });
@@ -99,12 +109,33 @@ test("tokens that are forged, wrong-issuer or expired are rejected", async () =>
   }
 });
 
+test("a token with only a user id is named through identity-services, once", async () => {
+  const { auth } = setup({ IDENTITY_API_URL: "http://identity/s/identity/v1/users" });
+  identityCalls.length = 0;
+  const t = await token({ context: { user: "u_known" } });
+  const first = req("/api/catalog", { token: t });
+  expect(await auth.gate(first)).toBeNull();
+  expect(requestUser(first)?.username).toBe("pat@workiva.com");
+  expect(await auth.gate(req("/api/catalog", { token: t }))).toBeNull();
+  expect(identityCalls).toHaveLength(1);
+  expect(identityCalls[0]).toEqual({ url: "http://identity/s/identity/v1/users/u_known", cookie: `access_token=${t}` });
+});
+
+test("a user id that resolves to another domain, or fails to resolve, is refused", async () => {
+  const { auth } = setup({ IDENTITY_API_URL: "http://identity/s/identity/v1/users" });
+  const customer = await token({ context: { user: "u_customer" } });
+  const unknown = await token({ context: { user: "u_nobody" } });
+  expect((await auth.gate(req("/api/catalog", { token: customer })))?.status).toBe(403);
+  expect((await auth.gate(req("/api/catalog", { token: unknown })))?.status).toBe(403);
+});
+
 test("users outside the allowed email domains are refused", async () => {
   const { auth } = setup();
   const t = await token({ context: { user: "u2", username: "customer@example.com" } });
   expect((await auth.gate(req("/api/catalog", { token: t })))?.status).toBe(403);
+  const { auth: noLookup } = setup({ IDENTITY_API_URL: "" });
   const noName = await token({ context: { user: "u3" } });
-  expect((await auth.gate(req("/api/catalog", { token: noName })))?.status).toBe(403);
+  expect((await noLookup.gate(req("/api/catalog", { token: noName })))?.status).toBe(403);
 });
 
 test("writes need the CSRF token and, when set, a writer allowlist", async () => {
