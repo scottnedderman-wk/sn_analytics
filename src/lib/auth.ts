@@ -167,10 +167,10 @@ export function createAuthenticator(config: AuthConfig, deps: AuthDeps = {}): Au
       if (!res.ok) throw new Error(`identity ${res.status}`);
       const body = (await res.json()) as { data?: { attributes?: Record<string, unknown> } };
       const attributes = body.data?.attributes ?? {};
-      // On wk-dev the profile's email is in "email" and it also has "displayName" (confirmed from the logs,
-      // 2026-12-10). The other names are fallbacks for profiles shaped differently.
+      // wk-dev profile attributes (confirmed from the logs, 2026-12-10): active, displayName, email,
+      // familyName, givenName, profileImageUrl, username. The email is in "email" and the picture in
+      // "profileImageUrl". The other names below are fallbacks for profiles shaped differently.
       const nameKeys = ["email", "emailAddress", "primaryEmail", "username", "userName", "login"];
-      // No picture attribute has been seen under these names; the log line below lists what the profile has.
       const avatarKeys = ["profileImageUrl", "profilePictureURL", "profilePictureUrl"];
       const nameKey = nameKeys.find((k) => typeof attributes[k] === "string" && attributes[k]);
       const avatarKey = avatarKeys.find((k) => typeof attributes[k] === "string" && attributes[k]);
