@@ -28,10 +28,11 @@ export function eachUtcDate(window: DayWindow): string[] {
   return dates;
 }
 
-export function canApplyWindow(draft: DayWindow, applied: DayWindow | null): boolean {
+/** `retry` allows applying the window already shown, to try again after a failed refresh. */
+export function canApplyWindow(draft: DayWindow, applied: DayWindow | null, retry = false): boolean {
   if (!draft.start || !draft.end) return false;
   if (draft.start > draft.end) return false;
-  if (!applied) return true;
+  if (!applied || retry) return true;
   return draft.start !== applied.start || draft.end !== applied.end;
 }
 

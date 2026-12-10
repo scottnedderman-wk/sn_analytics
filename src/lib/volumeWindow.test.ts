@@ -48,3 +48,11 @@ test("parseDayWindow rejects missing, malformed, or inverted dates", () => {
     "start must be on or before end",
   );
 });
+
+test("canApplyWindow allows the same window again only as a retry", () => {
+  const window = { start: "2026-08-17", end: "2026-08-18" };
+  expect(canApplyWindow(window, window)).toBe(false);
+  expect(canApplyWindow(window, window, true)).toBe(true);
+  expect(canApplyWindow({ start: "2026-08-19", end: "2026-08-18" }, window, true)).toBe(false);
+  expect(canApplyWindow({ start: "", end: "" }, window, true)).toBe(false);
+});

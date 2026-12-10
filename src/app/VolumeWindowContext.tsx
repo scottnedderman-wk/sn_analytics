@@ -13,6 +13,8 @@ type VolumeWindowValue = {
   draft: DayWindow;
   applied: DayWindow | null;
   setDraft: (next: DayWindow) => void;
+  /** Whether Apply does anything: the dates changed, or the last refresh failed and can be retried. */
+  canApply: boolean;
   apply: () => Promise<void>;
   loadWindow: (window: DayWindow) => Promise<void>;
   tolerance: number;
@@ -163,14 +165,16 @@ export function VolumeWindowProvider({
     }
   }
 
+  const canApply = canApplyWindow(draft, applied, job?.status === "error") && !busy;
+
   async function apply() {
-    if (!canApplyWindow(draft, applied) || busy) return;
+    if (!canApply) return;
     await loadWindow(draft);
   }
 
   return (
     <VolumeWindowContext.Provider
-      value={{ draft, applied, setDraft, apply, loadWindow, tolerance, setTolerance, job, busy, error }}
+      value={{ draft, applied, setDraft, canApply, apply, loadWindow, tolerance, setTolerance, job, busy, error }}
     >
       {children}
     </VolumeWindowContext.Provider>
