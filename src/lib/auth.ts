@@ -167,7 +167,10 @@ export function createAuthenticator(config: AuthConfig, deps: AuthDeps = {}): Au
       if (!res.ok) throw new Error(`identity ${res.status}`);
       const body = (await res.json()) as { data?: { attributes?: Record<string, unknown> } };
       const attributes = body.data?.attributes ?? {};
+      // On wk-dev the profile's email is in "email" and it also has "displayName" (confirmed from the logs,
+      // 2026-12-10). The other names are fallbacks for profiles shaped differently.
       const nameKeys = ["email", "emailAddress", "primaryEmail", "username", "userName", "login"];
+      // No picture attribute has been seen under these names; the log line below lists what the profile has.
       const avatarKeys = ["profileImageUrl", "profilePictureURL", "profilePictureUrl"];
       const nameKey = nameKeys.find((k) => typeof attributes[k] === "string" && attributes[k]);
       const avatarKey = avatarKeys.find((k) => typeof attributes[k] === "string" && attributes[k]);
@@ -183,7 +186,7 @@ export function createAuthenticator(config: AuthConfig, deps: AuthDeps = {}): Au
       profiles.set(userId, { profile, at: now() });
       // Attribute names only, never values: records which fields identity-services fills in.
       console.log(
-        `[auth] named a signed-in user from identity attribute "${nameKey}"; avatar attribute: ${avatarKey ?? "none"}; displayName: ${profile.displayName ? "yes" : "no"}`,
+        `[auth] named a signed-in user from identity attribute "${nameKey}"; avatar attribute: ${avatarKey ?? "none"}; displayName: ${profile.displayName ? "yes" : "no"}; attributes: ${Object.keys(attributes).sort().join(",")}`,
       );
       return profile;
     } catch (err) {
