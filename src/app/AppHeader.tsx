@@ -1,5 +1,6 @@
 import { ThemeToggle } from "@/components/ui";
 import { canApplyWindow } from "@/lib/volumeWindow";
+import { UserMenu } from "./UserMenu";
 import { DIFF_TOLERANCES, useVolumeWindow } from "./VolumeWindowContext";
 
 export function RefreshProgress({
@@ -78,14 +79,15 @@ export function AppHeader({
       : null;
 
   return (
-    <div
-      className="sticky top-0 z-30 -mx-5 mb-4 border-b px-5 pb-3 pt-5"
-      style={{ background: "var(--surface-3)", borderColor: "var(--border)" }}
-    >
-      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-        <h1 className="text-[21px] font-bold tracking-tight">
-          Analytics Migration
-        </h1>
+    <div className="sticky top-0 z-30 -mx-5 mb-4" style={{ background: "var(--surface-3)" }}>
+      <div
+        className="flex items-center justify-between gap-4 border-b px-5 pb-2 pt-4"
+        style={{ borderColor: "var(--border)" }}
+      >
+        <h1 className="text-[21px] font-bold tracking-tight">Analytics Migration</h1>
+        <UserMenu />
+      </div>
+      <div className="border-b px-5 pb-3 pt-2.5" style={{ borderColor: "var(--border)" }}>
         <div className="flex flex-wrap items-center justify-end gap-2">
           <label className="flex items-center gap-1.5 text-[12px] txt-2">
             <span className="whitespace-nowrap">Tolerance (%)</span>
@@ -150,8 +152,7 @@ export function AppHeader({
             <ThemeToggle theme={theme} onToggle={onToggleTheme} />
           </span>
         </div>
-      </div>
-      {progress ? <RefreshProgress {...progress} /> : null}
+        {progress ? <RefreshProgress {...progress} /> : null}
       {error ? (
         <p
           className="text-right text-[11px] mt-0.5"
@@ -160,6 +161,7 @@ export function AppHeader({
           {error}
         </p>
       ) : null}
+      </div>
     </div>
   );
 }

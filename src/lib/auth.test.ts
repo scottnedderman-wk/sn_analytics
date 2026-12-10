@@ -27,7 +27,16 @@ const fakeIam = (async (url: string | URL | Request, init?: RequestInit) => {
   if (u.includes("/s/identity/v1/users/")) {
     identityCalls.push({ url: u, cookie: new Headers(init?.headers).get("cookie") });
     return u.endsWith("u_known")
-      ? Response.json({ data: { attributes: { username: "pat", email: "pat@workiva.com" } } })
+      ? Response.json({
+          data: {
+            attributes: {
+              username: "pat",
+              email: "pat@workiva.com",
+              displayName: "Pat Lee",
+              profileImageUrl: "https://img/pat.png",
+            },
+          },
+        })
       : u.endsWith("u_customer")
         ? Response.json({ data: { attributes: { email: "x@example.com" } } })
         : new Response("no", { status: 404 });
@@ -116,6 +125,8 @@ test("a token with only a user id is named through identity-services, once", asy
   const first = req("/api/catalog", { token: t });
   expect(await auth.gate(first)).toBeNull();
   expect(requestUser(first)?.username).toBe("pat@workiva.com");
+  expect(requestUser(first)?.displayName).toBe("Pat Lee");
+  expect(requestUser(first)?.avatarUrl).toBe("https://img/pat.png");
   expect(await auth.gate(req("/api/catalog", { token: t }))).toBeNull();
   expect(identityCalls).toHaveLength(1);
   expect(identityCalls[0]).toEqual({ url: "http://identity/s/identity/v1/users/u_known", cookie: `access_token=${t}` });
@@ -208,4 +219,12 @@ test("claims are read from both token shapes", () => {
     username: "b@workiva.com",
     csrfToken: "",
   });
+});
+
+test("sign-out goes through IAM and returns to the app; dev auth has none", () => {
+  const { auth } = setup();
+  const url = new URL(auth.logoutUrl()!);
+  expect(url.origin + url.pathname).toBe("https://wk-dev.wdesk.org/s/iam-service/session/logout");
+  expect(url.searchParams.get("next_url")).toBe("https://wk-dev.wdesk.org/s/sn-analytics/");
+  expect(createAuthenticator(authConfigFromEnv({ SN_ANALYTICS_DEV_AUTH: "true" })).logoutUrl()).toBeNull();
 });

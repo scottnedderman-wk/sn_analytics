@@ -19,7 +19,12 @@ export type AuthUser = {
   userId: string;
   username: string;
   csrfToken: string;
+  /** From the identity profile; absent when the token itself names the user. */
+  displayName?: string;
+  avatarUrl?: string;
 };
+
+type Profile = { name: string; displayName: string; avatarUrl: string };
 
 export type AuthConfig = {
   iamHost: string;
@@ -101,6 +106,7 @@ export type Authenticator = {
   gate(req: Request): Promise<Response | null>;
   /** The CSRF token the page must send back on writes. */
   csrfFor(req: Request, user: AuthUser): string;
+  logoutUrl(): string | null;
 };
 
 const users = new WeakMap<Request, AuthUser>();
@@ -146,13 +152,13 @@ export function createAuthenticator(config: AuthConfig, deps: AuthDeps = {}): Au
   let keys: Keys | null = null;
   let failedAt = 0;
   let loggedShape = false;
-  const names = new Map<string, { name: string; at: number }>();
+  const profiles = new Map<string, { profile: Profile; at: number }>();
 
   /** Tokens often name the user only by id; identity-services returns the caller's own profile for the same cookie. */
-  async function resolveName(userId: string, token: string): Promise<string> {
-    if (!config.identityUrl || !userId) return "";
-    const cached = names.get(userId);
-    if (cached && now() - cached.at < KEY_TTL_MS) return cached.name;
+  async function resolveProfile(userId: string, token: string): Promise<Profile | null> {
+    if (!config.identityUrl || !userId) return null;
+    const cached = profiles.get(userId);
+    if (cached && now() - cached.at < KEY_TTL_MS) return cached.profile;
     try {
       const res = await fetchImpl(`${config.identityUrl}/${encodeURIComponent(userId)}`, {
         headers: { Cookie: `access_token=${token}`, Accept: "application/vnd.api+json" },
@@ -161,20 +167,28 @@ export function createAuthenticator(config: AuthConfig, deps: AuthDeps = {}): Au
       if (!res.ok) throw new Error(`identity ${res.status}`);
       const body = (await res.json()) as { data?: { attributes?: Record<string, unknown> } };
       const attributes = body.data?.attributes ?? {};
-      const keys = ["email", "emailAddress", "primaryEmail", "username", "userName", "login"];
-      const key = keys.find((k) => typeof attributes[k] === "string" && attributes[k]);
-      const name = key ? String(attributes[key]) : "";
-      if (name) {
-        names.set(userId, { name, at: now() });
-        // The attribute name only, never the value: records which field identity-services fills in.
-        console.log(`[auth] named a signed-in user from identity attribute "${key}"`);
-      } else {
+      const nameKeys = ["email", "emailAddress", "primaryEmail", "username", "userName", "login"];
+      const avatarKeys = ["profileImageUrl", "profilePictureURL", "profilePictureUrl"];
+      const nameKey = nameKeys.find((k) => typeof attributes[k] === "string" && attributes[k]);
+      const avatarKey = avatarKeys.find((k) => typeof attributes[k] === "string" && attributes[k]);
+      if (!nameKey) {
         console.warn("[auth] identity profile has no usable name; attributes:", Object.keys(attributes).sort().join(","));
+        return null;
       }
-      return name;
+      const profile: Profile = {
+        name: String(attributes[nameKey]),
+        displayName: first(attributes.displayName),
+        avatarUrl: avatarKey ? String(attributes[avatarKey]) : "",
+      };
+      profiles.set(userId, { profile, at: now() });
+      // Attribute names only, never values: records which fields identity-services fills in.
+      console.log(
+        `[auth] named a signed-in user from identity attribute "${nameKey}"; avatar attribute: ${avatarKey ?? "none"}; displayName: ${profile.displayName ? "yes" : "no"}`,
+      );
+      return profile;
     } catch (err) {
       console.warn("[auth] could not resolve the signed-in user's name:", err instanceof Error ? err.message : err);
-      return "";
+      return null;
     }
   }
 
@@ -221,7 +235,10 @@ export function createAuthenticator(config: AuthConfig, deps: AuthDeps = {}): Au
     if (!claims) return null;
     let found = userFromClaims(claims);
     if (!found.userId && !found.username) return null;
-    if (!found.username) found = { ...found, username: await resolveName(found.userId, token) };
+    if (!found.username) {
+      const profile = await resolveProfile(found.userId, token);
+      if (profile) found = { ...found, username: profile.name, displayName: profile.displayName, avatarUrl: profile.avatarUrl };
+    }
     if (!found.username && !loggedShape) {
       loggedShape = true;
       console.warn("[auth] token has no username; claims:", Object.keys(claims).sort().join(","));
@@ -285,7 +302,14 @@ export function createAuthenticator(config: AuthConfig, deps: AuthDeps = {}): Au
     return null;
   }
 
-  return { user, gate, csrfFor };
+  /** IAM sign-out, returning to the app (which then asks to sign in again). Null when IAM is not configured. */
+  function logoutUrl(): string | null {
+    if (!config.iamHost || config.devUser) return null;
+    const back = `${config.iamHost}${config.basePath}/`;
+    return `${config.iamHost}/s/iam-service/session/logout?${new URLSearchParams({ next_url: back })}`;
+  }
+
+  return { user, gate, csrfFor, logoutUrl };
 }
 
 /** Probe endpoints the platform calls without credentials. */

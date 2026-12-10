@@ -10,6 +10,10 @@ export function meRoutes(auth: Authenticator, config: AuthConfig) {
         const writers = config.writers;
         return Response.json({
           username: user.username,
+          displayName: user.displayName || "",
+          // Only https images are ever handed to the page.
+          avatarUrl: user.avatarUrl?.startsWith("https://") ? user.avatarUrl : "",
+          logoutUrl: auth.logoutUrl(),
           canWrite:
             writers.length === 0 ||
             writers.includes(user.username.toLowerCase()) ||

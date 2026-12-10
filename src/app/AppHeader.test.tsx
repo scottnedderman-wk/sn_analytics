@@ -28,3 +28,17 @@ test("header puts Refresh immediately after Apply", () => {
   expect(html).toContain(">Refresh<");
   expect(html).toContain('aria-busy="false"');
 });
+
+test("the title and user menu sit above a second bar holding the controls", () => {
+  const html = renderToString(
+    <VolumeWindowProvider onData={() => {}}>
+      <AppHeader theme="light" onToggleTheme={() => {}} />
+    </VolumeWindowProvider>,
+  );
+  const title = html.indexOf("Analytics Migration");
+  const tolerance = html.indexOf('aria-label="Diff tolerance"');
+  expect(title).toBeGreaterThan(-1);
+  expect(tolerance).toBeGreaterThan(title);
+  // two bars: the controls are in a different bordered row than the title
+  expect(html.slice(title, tolerance)).toContain("border-b");
+});
