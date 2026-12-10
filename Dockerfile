@@ -19,7 +19,9 @@ USER root
 RUN mkdir -p /data && chown -R 65534:65534 /opt/sn-analytics /data
 USER 65534:65534
 
+# The server reads the base path at runtime too (the sign-in return address), not just at build time.
 ENV NODE_ENV=production \
+    BUN_PUBLIC_BASE_PATH=${BASE_PATH} \
     PORT=3000 \
     SQLITE_PATH=/data/app.sqlite
 
