@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { withBase } from "@/lib/basePath";
+import { useMe } from "./useMe";
 
 export type Me = {
   username: string;
@@ -43,24 +43,10 @@ export function Avatar({ me, size = 28 }: { me: Me; size?: number }) {
 
 /** Signed-in user at the top right, with a drop-down holding Sign out. Renders nothing until /api/me answers. */
 export function UserMenu({ me: given }: { me?: Me | null }) {
-  const [fetched, setFetched] = useState<Me | null>(null);
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
+  const fetched = useMe();
   const me = given ?? fetched;
-
-  useEffect(() => {
-    if (given !== undefined) return;
-    let cancelled = false;
-    fetch(withBase("/api/me"))
-      .then((res) => (res.ok ? (res.json() as Promise<Me>) : null))
-      .then((body) => {
-        if (!cancelled && body?.username) setFetched(body);
-      })
-      .catch(() => {});
-    return () => {
-      cancelled = true;
-    };
-  }, [given]);
 
   useEffect(() => {
     if (!open) return;

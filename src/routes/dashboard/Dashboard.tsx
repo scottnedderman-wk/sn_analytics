@@ -21,7 +21,9 @@ import {
   type SortBy,
   type StatusFilter,
 } from "@/lib/model";
+import { useMe } from "@/app/useMe";
 import { useVolumeWindow } from "@/app/VolumeWindowContext";
+import { matchesStakeholder, ME_FILTER, meLabel } from "@/lib/stakeholderFilter";
 import {
   Highlight,
   InternalLink,
@@ -187,6 +189,7 @@ export function Dashboard({
   const [filter, setFilter] = useState<StatusFilter>("all");
   const [approvalFilter, setApprovalFilter] = useState<ApprovalFilter>("all");
   const [stakeholder, setStakeholder] = useState("all");
+  const me = useMe();
   const [stakeholderEdits, setStakeholderEdits] = useState<Record<string, RepoStakeholder[]>>({});
   const [openRepos, setOpenRepos] = useState<Set<string>>(new Set());
   const [legendOpen, setLegendOpen] = useState(false);
@@ -216,11 +219,11 @@ export function Dashboard({
   const shown = useMemo(() => {
     const matching = repos.filter(
       (r) =>
-        (stakeholder === "all" || r.stakeholders?.some((s) => s.name === stakeholder)) &&
+        matchesStakeholder(r.stakeholders, stakeholder, me) &&
         (approvalFilter === "all" || approvalStatus(r.stakeholders).state === approvalFilter),
     );
     return sortRepoResults(visibleRepos(matching, query, filter, EVENT_SORT), repoSort);
-  }, [repos, query, filter, stakeholder, approvalFilter, repoSort]);
+  }, [repos, query, filter, stakeholder, me, approvalFilter, repoSort]);
   const summary = useMemo(() => dashboardSummary(data.repos), [data]);
   const q = query.trim();
   const eventCount = shown.reduce((s, r) => s + r.events.length, 0);
@@ -393,6 +396,7 @@ export function Dashboard({
             className="surf border rounded-md px-2 py-1.5 text-[12px] font-medium outline-none focus:ring-2 focus:ring-blue-500/40 max-w-44"
           >
             <option value="all">All</option>
+            {me ? <option value={ME_FILTER}>{meLabel(me)}</option> : null}
             {stakeholderNames.map((name) => (
               <option key={name} value={name}>
                 {name}
