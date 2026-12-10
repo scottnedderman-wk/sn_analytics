@@ -1,4 +1,5 @@
 import { withBase } from "@/lib/basePath";
+import { writeFetch } from "@/lib/csrf";
 import type { RepoStakeholder, StakeholderRole } from "@/lib/model";
 
 export type StakeholderInput = {
@@ -12,7 +13,7 @@ const url = (repo: string, id?: number) =>
   withBase(`/api/catalog/${encodeURIComponent(repo)}/stakeholders${id === undefined ? "" : `/${id}`}`);
 
 async function send(method: string, target: string, body?: StakeholderInput | { disabled: boolean }): Promise<Response> {
-  const res = await fetch(target, {
+  const res = await writeFetch(target, {
     method,
     headers: { "Content-Type": "application/json" },
     ...(body ? { body: JSON.stringify(body) } : {}),

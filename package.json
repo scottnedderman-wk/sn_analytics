@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "bun --hot src/index.tsx",
+    "dev": "SN_ANALYTICS_DEV_AUTH=true bun --hot src/index.tsx",
     "start": "NODE_ENV=production bun src/index.tsx",
     "build": "bun run build.ts",
     "snowflake-events": "bun scripts/snowflake-events.ts",
@@ -14,6 +14,7 @@
   },
   "dependencies": {
     "bun-plugin-tailwind": "^0.0.15",
+    "jose": "^6.3.1",
     "react": "^19",
     "react-dom": "^19",
     "react-router": "^8.5.0",

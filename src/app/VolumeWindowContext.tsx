@@ -3,6 +3,7 @@ import type { HomepageJob } from "@/lib/homepageJob";
 import type { DashboardData } from "@/lib/model";
 import { canApplyWindow, DEFAULT_VOLUME_WINDOW, type DayWindow } from "@/lib/volumeWindow";
 import { withBase } from "@/lib/basePath";
+import { writeFetch } from "@/lib/csrf";
 import { readStoredWindow, writeStoredWindow } from "@/lib/windowStorage";
 
 export const DIFF_TOLERANCES = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] as const;
@@ -134,7 +135,7 @@ export function VolumeWindowProvider({
     setError(null);
     writeStoredWindow(window);
     try {
-      const res = await fetch(withBase("/api/homepage/refresh"), {
+      const res = await writeFetch(withBase("/api/homepage/refresh"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(window),

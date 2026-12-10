@@ -20,7 +20,6 @@ services:
       rules:
         # No trailing slash: the chart appends ($|/(.*)) to build the rewrite regex
         - path: "/s/sn-analytics"
-          subDomain: h
           port: 3000
     resources:
       requests:

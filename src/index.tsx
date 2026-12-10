@@ -7,9 +7,11 @@ import { eventAnalysisRoutes } from "@/api/eventAnalysis";
 import { eventSampleRoutes } from "@/api/eventSample";
 import { eventVolumeRoutes } from "@/api/eventVolume";
 import { healthRoutes } from "@/api/health";
+import { meRoutes } from "@/api/me";
 import { helloRoutes } from "@/api/hello";
 import { homepageRoutes } from "@/api/homepage";
 import { statusRoutes } from "@/api/status";
+import { authConfigFromEnv, createAuthenticator, guardRoutes } from "@/lib/auth";
 import { ensureCatalogSchema, importSeedIfEmpty, loadSeedFromPg } from "@/lib/catalogDb";
 import { setCatalogLoader } from "@/lib/catalogSource";
 import { seedJsonUrl } from "@/lib/dataPath";
@@ -21,7 +23,14 @@ import { listenPort, SERVE_IDLE_TIMEOUT_SECONDS } from "@/lib/port";
 import { setDbStatus } from "@/lib/dbStatus";
 import { distHandler, useDist } from "@/lib/staticDist";
 
+const authConfig = authConfigFromEnv();
+const auth = createAuthenticator(authConfig);
+
 // Production serves the prebuilt, base-path-aware bundle from dist/; dev bundles index.html on the fly.
+// The dev bundle cannot sit behind the auth gate, so it is only allowed with the local dev-auth bypass.
+if (!useDist() && !authConfig.devUser) {
+  throw new Error("Refusing to start: no production build in dist/ and SN_ANALYTICS_DEV_AUTH is not set");
+}
 const index = useDist() ? distHandler() : (await import("./index.html")).default;
 
 // Postgres (the platform's RDS) holds the catalog and the volume cache. Without it the app serves the
@@ -53,7 +62,8 @@ void resumeHomepageRefresh({ db });
 const server = serve({
   port: listenPort(),
   idleTimeout: SERVE_IDLE_TIMEOUT_SECONDS,
-  routes: {
+  routes: guardRoutes(
+    {
     // Serve index.html for all unmatched routes.
     "/*": index,
 
@@ -68,7 +78,10 @@ const server = serve({
     ...eventAnalysisRoutes(db),
     ...eventCacheRoutes(db),
     ...homepageRoutes({ db }),
-  },
+    ...meRoutes(auth, authConfig),
+    },
+    auth,
+  ),
 
   development: process.env.NODE_ENV !== "production" && {
     // Enable browser hot reloading in development

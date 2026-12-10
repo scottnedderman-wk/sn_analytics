@@ -6,14 +6,17 @@ import {
   setEventDisabled,
   updateStakeholder,
 } from "@/lib/catalogDb";
+import { requestUser } from "@/lib/auth";
 import { readCatalog } from "@/lib/catalogSource";
 import { STAKEHOLDER_ROLES, type StakeholderRole } from "@/lib/model";
 
 /**
- * Who made a change, for the audit log. The platform sends only session cookies, so this is a short
+ * Who made a change, for the audit log: the signed-in user. Without one (tests) this is a short
  * hash of the SESSION cookie (never the cookie itself): stable per login, not reversible.
  */
 export function actorFromRequest(req: Request): string {
+  const user = requestUser(req);
+  if (user) return user.username || user.userId;
   const cookie = req.headers.get("cookie") ?? "";
   const session = /(?:^|;\s*)SESSION=([^;]+)/.exec(cookie)?.[1];
   if (!session) return "anonymous";
